@@ -49,10 +49,10 @@ button:disabled{opacity:.35;cursor:default}
 /* versões */
 .v-cab{display:flex;align-items:flex-end;gap:30px;padding:26px var(--m) 0;flex:none}
 .v-cab label{margin-left:auto;font-size:15px;color:var(--suave);flex:0 1 420px}.v-cab input{display:block;width:100%;font-size:22px;font-weight:500;color:var(--tinta);border-bottom:1.5px solid var(--tinta);padding:4px 0 8px}.v-cab input::placeholder{color:#7d877f}
-#v-lista{flex:1;min-height:0;display:flex;justify-content:safe center;gap:clamp(24px,4vw,62px);padding:28px var(--m) 26px;overflow:auto hidden}
+#v-lista{flex:1;min-height:0;display:flex;justify-content:safe center;align-items:safe center;gap:clamp(24px,4vw,62px);padding:28px var(--m) 26px;overflow:auto hidden}
 .versao{display:flex;flex-direction:column;gap:10px;flex:none;position:relative}
 .versao .ver{display:block;border-radius:14px;position:relative;text-align:left}.versao canvas{display:block;border-radius:12px}.versao .capa{box-shadow:0 26px 50px -24px rgba(30,44,30,.5)}
-.versao .tirinha{margin-top:10px;overflow:hidden;border-radius:8px;position:relative}.versao .tirinha canvas{border-radius:0}.versao .tirinha{max-height:76px}
+.versao .tirinha{margin-top:10px;overflow:hidden;border-radius:8px;position:relative}.versao .tirinha canvas{border-radius:0}
 .versao .ver:hover:before,.versao:focus-within .ver:before{content:"";position:absolute;inset:-12px;border:4px solid var(--lilas);border-radius:22px;pointer-events:none}
 .v-pe{margin-top:auto!important;display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:25px;font-weight:600;letter-spacing:-.03em}.v-pe button{font-size:16px;letter-spacing:-.01em}
 .versao:hover .pil.li{background:var(--tinta);color:#fff}

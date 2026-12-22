@@ -75,8 +75,8 @@ function mostrarVersoes(){
 }
 function pintarVersoes(criar){
   const box=$('#v-lista');if(criar){box.textContent='';S.versoes.forEach((v,i)=>{const d=document.createElement('div');d.className='versao';d.innerHTML=`<button class="ver" data-v="${i}" aria-label="Ficar com ${esc(ESTILOS[v.estilo].nome)}"><canvas class="capa"></canvas><div class="tirinha"><canvas></canvas><div class="ct"></div></div></button><div class="v-pe"><span>${esc(ESTILOS[v.estilo].nome)}</span><button class="pil li" data-v="${i}">Ficar com este</button></div>`;box.append(d)})}
-  const H=box.clientHeight-54-76-10,W=pequena()?Math.min(innerWidth*.78,H/1.5):Math.min(H/1.5,(box.clientWidth-2*60-2*40)/3);
-  S.versoes.forEach((v,i)=>{const d=box.children[i],[a,b]=d.querySelectorAll('canvas');const w=Math.round(Math.max(170,W));quadroEm(a,v,0,w,{fino:true});const U=tiraEm(b,v,w);d.querySelector('.ct').innerHTML=cortesEm(v.n,U,0)});
+  const cs=getComputedStyle(box),px=k=>parseFloat(cs[k])||0,H=(box.clientHeight-px('paddingTop')-px('paddingBottom')-82)/(1.25*4/3),W=Math.min(H,pequena()?innerWidth*.78:(box.clientWidth-px('paddingLeft')-px('paddingRight')-2*px('columnGap'))/3);
+  S.versoes.forEach((v,i)=>{const d=box.children[i],[a,b]=d.querySelectorAll('canvas');const w=Math.floor(Math.max(170,W));quadroEm(a,v,0,w,{fino:true});const wt=Math.round(w*Math.min(1,v.n/3)),U=tiraEm(b,v,wt);b.parentNode.style.width=wt+'px';d.querySelector('.ct').innerHTML=cortesEm(v.n,U,0)});
 }
 let _vn;$('#v-nome').addEventListener('input',e=>{S.pj.nome=e.target.value.trim();clearTimeout(_vn);_vn=setTimeout(()=>{S.versoes.forEach(v=>porNome(v,S.pj.nome));pintarVersoes()},90)});
 function porNome(pj,n){pj.nome=n;pj.els.forEach(e=>{if(e.chave==='titulo')e.txt=n||'Nosso encontro'})}

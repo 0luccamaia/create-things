@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Create Things, carrosséis do evento</title>
+<meta name="description" content="Solte as fotos do evento e receba o carrossel montado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d9dfd6">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=boska@400&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@400&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=chillax@500&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=gambarino@400&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=melodrama@500&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=tanker@400&display=swap">
+<link rel="stylesheet" href="estilo.css?v=21"><link rel="stylesheet" href="album.css?v=21">
+</head>
+<body data-tela="inicio">
+
+<main id="inicio" class="tela">
+  <div class="painel">
+    <div id="anteriores" aria-label="Carrosséis anteriores"></div>
+    <section class="solte" id="solte">
+      <span class="marca">Create Things</span>
+      <div class="centro" id="convite">
+        <div class="leque" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1>Solte as fotos<br>do evento aqui</h1>
+        <p>Pode mandar todas. O carrossel sai montado.</p>
+        <div class="linha"><button class="duo g" data-a="escolher-fotos"><b>Escolher fotos</b><i data-i="mais"></i></button><button class="pil li g" data-a="drive"><span data-i="drive"></span>Buscar no Google Drive</button></div><button class="ex" data-a="exemplo">Testar com fotos de exemplo</button>
+      </div>
+      <div class="centro" id="lendo" hidden>
+        <div class="leque" id="leque" aria-hidden="true"></div>
+        <h1 id="lendo-t" role="status">Abrindo as fotos</h1>
+        <div class="medidor"><i id="medidor"></i></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="versoes" class="tela" hidden>
+  <header class="topo"><button class="marca" data-a="inicio">Create Things</button><span class="nome" id="v-resumo"></span><div class="dir"><button class="pil cl" data-a="outros-tres"><span data-i="troca"></span>Montar outros três</button></div></header>
+  <div class="v-cab"><h1>Qual combina com o dia?</h1><label>Nome do evento<input id="v-nome" type="text" maxlength="60" placeholder="Nosso encontro" autocomplete="off"></label></div>
+  <div id="v-lista"></div>
+</main>
+
+<main id="editor" class="tela" hidden>
+  <header class="topo"><button class="marca" data-a="inicio">Create Things</button><input class="nome" id="e-nome" type="text" maxlength="60" placeholder="Nome do evento" aria-label="Nome do evento" autocomplete="off"><button id="e-ficha" class="pil" data-a="ficha"><span data-i="data"></span><span>Tema e data</span></button><div class="chave" role="group" aria-label="Formato"><button data-a="carrossel" aria-pressed="true">Carrossel</button><button data-a="story" aria-pressed="false">Story</button></div><div class="dir"><button class="pil cl" data-a="previa"><span data-i="cel"></span><span class="so-g">Ver no celular</span></button><button class="duo" data-a="baixar"><b>Baixar</b><i data-i="baixo"></i></button></div></header>
+  <div id="mesa"><div id="fita"><div id="quadros"></div><div id="camada"></div><div id="cortes" aria-hidden="true"></div><div id="nums"></div><button id="mais-quadro" data-a="mais-quadro" aria-label="Mais um quadro" title="Mais um quadro"><span data-i="mais"></span></button></div></div>
+  <div id="barra" class="flut" role="toolbar" aria-label="Ferramentas"></div>
+  <div id="pasta">
+    <div id="abas" role="tablist"><button role="tab" data-aba="fotos">Fotos <small id="n-fotos"></small></button><button role="tab" data-aba="elementos">Elementos</button><button role="tab" data-aba="cores">Cores</button><button role="tab" data-aba="estilo">Estilo</button></div>
+    <button id="tirar" data-a="tirar-modo" aria-pressed="false"></button>
+    <div id="corpo" role="tabpanel"></div>
+  </div>
+</main>
+
+<main id="album" class="tela" hidden>
+  <header class="topo"><button class="marca" data-a="inicio">Create Things</button><span class="nome" id="a-nome"></span><div class="dir"><button class="pil cl" data-a="voltar-editor"><span>Voltar<span class="so-g"> para o carrossel</span></span></button></div></header>
+  <div id="a-abas"><button data-aba="fotos" aria-current="true">Fotos <small id="a-n"></small></button><button data-aba="elementos">Elementos</button><button data-aba="cores">Cores</button><button data-aba="estilo">Estilo</button></div>
+  <section class="a-folha"><div id="a-cab"></div><div id="a-corpo"></div></section>
+</main>
+
+<main id="ordem" class="tela" hidden>
+  <header class="topo"><button class="marca" data-a="inicio">Create Things</button><span class="nome" id="o-nome"></span></header>
+  <div id="o-tira"></div>
+  <div class="o-cab"><h1>Arraste para mudar a ordem</h1><button class="pil li" data-a="por-horario">Por horário</button></div>
+  <div id="o-fotos"></div>
+  <div class="o-pe"><span>O carrossel acima se ajeita enquanto você arrasta.</span><button class="duo" data-a="voltar-editor"><b>Pronto</b><i data-i="certo"></i></button></div>
+</main>
+
+<main id="story" class="tela" hidden>
+  <header class="topo"><button class="marca" data-a="inicio">Create Things</button><span class="nome" id="s-nome"></span><div class="dir"><button class="pil cl" data-a="previa" aria-label="Ver no celular"><span data-i="cel"></span><span class="so-g">Ver no celular</span></button><button class="duo" data-a="baixar"><b>Baixar</b><i data-i="baixo"></i></button></div></header>
+  <div class="s-cab"><div><h1>O mesmo carrossel, agora em story</h1><div class="chave" role="group" aria-label="Formato"><button data-a="carrossel" aria-pressed="false">Carrossel</button><button data-a="story" aria-pressed="true">Story</button></div></div><div id="s-tira" aria-hidden="true"></div></div>
+  <div id="s-filtros" role="group" aria-label="Filtros"></div>
+  <div id="s-lista"></div>
+  <p class="s-pe">Nas faixas lilás ficam os botões do Instagram. <span class="so-g">Arraste uma foto para enquadrar.</span><span class="so-p">Toque numa foto e arraste para enquadrar.</span></p>
+</main>
+
+<main id="revisao" class="tela" hidden>
+  <header class="topo"><button class="marca" data-a="inicio">Create Things</button><span class="nome" id="r-nome"></span><div class="dir"><button class="pil cl" data-a="voltar-editor"><span>Voltar<span class="so-g"> para o carrossel</span></span></button></div></header>
+  <div id="r-tira"></div>
+  <div class="r-cab"><h1 id="r-h" role="status"></h1><button class="pil li" id="r-mesmo" data-a="baixar-mesmo">Baixar assim mesmo</button><button class="duo g" id="r-baixar" data-a="baixar"><b>Baixar</b><i data-i="baixo"></i></button></div>
+  <div id="r-lista"></div>
+</main>
+
+<main id="previa" class="tela" hidden>
+  <header class="topo"><button class="marca" data-a="inicio">Create Things</button><span class="nome" id="p-nome"></span><div class="dir"><button class="pil li" data-a="voltar-editor">Voltar</button></div></header>
+  <div id="p-palco"><div id="p-tira" aria-hidden="true"></div><div id="p-cel"><div class="p-perfil"><canvas id="p-foto" width="76" height="76"></canvas><b id="p-arroba"></b></div><div id="p-janela"><div id="p-desliza"></div><span id="p-conta"></span></div><div class="p-msg">Enviar mensagem</div><div class="p-icones"><span data-i="cor"></span><span data-i="bal"></span><span data-i="env"></span><span id="p-pontos"></span></div></div>
+  <button class="red" id="p-ant" data-a="p-ant" aria-label="Quadro anterior"><span data-i="esq"></span></button><button class="red" id="p-prox" data-a="p-prox" aria-label="Próximo quadro"><span data-i="dir"></span></button></div>
+  <div class="p-pe"><h1>Pronto <br>para postar</h1><div><p id="p-info"></p><div class="linha"><button class="pil li g" data-a="baixar-um">Só este quadro</button><button class="duo g inv" data-a="baixar"><b id="p-baixar">Baixar</b><i data-i="baixo"></i></button></div></div></div>
+</main>
+
+<div id="pop" role="group" aria-label="Opções" hidden></div>
+<div id="fontes" role="group" aria-label="Fontes" hidden></div>
+<dialog id="ficha" aria-labelledby="ficha-h"><form method="dialog"><h2 id="ficha-h">Tema e data</h2>
+  <label>Nome do evento<input id="f-nome" type="text" maxlength="60" placeholder="Nosso encontro" autocomplete="off"></label>
+  <label>Tema<input id="f-tema" type="text" maxlength="60" placeholder="Ex.: Respiro" autocomplete="off"></label><div id="f-temas" class="chips"></div>
+  <div class="dois"><label>Começa<input id="f-ini" type="date"></label><label>Termina<input id="f-fim" type="date"></label></div><div class="chips"><button type="button" id="f-fotos"></button></div>
+  <label class="liga"><input id="f-capa" type="checkbox"><i></i>Mostrar na capa</label>
+  <div class="d-pe"><button type="button" class="pil li" data-a="fechar-janela">Cancelar</button><button type="submit" class="pil es">Salvar</button></div></form></dialog>
+<dialog id="guardar" aria-labelledby="gd-h"><form method="dialog"><h2 id="gd-h">Salvar este estilo</h2><p id="gd-p"></p><div class="gd-t"><canvas id="gd-c"></canvas></div>
+  <label class="fl-t">Nome do estilo<input id="gd-nome" type="text" maxlength="16" autocomplete="off"></label>
+  <div class="d-pe"><button type="button" class="pil li" data-a="fechar-janela">Agora não</button><button type="submit" class="pil es" id="gd-ok">Salvar estilo</button></div></form></dialog>
+<dialog id="convidar" aria-labelledby="convidar-h"><h2 id="convidar-h">Convide para o álbum</h2><div id="convite-c"></div><div class="d-pe"><button class="pil es" data-a="fechar-janela">Fechar</button></div></dialog>
+<dialog id="atalhos" aria-labelledby="atalhos-h"><h2 id="atalhos-h">Atalhos</h2><div class="teclas"><section><h3>Selecionar</h3><dl><div><dt>Vários</dt><dd><kbd>Arrastar no vazio</kbd></dd></div><div><dt>Vários, por cima de fotos</dt><dd><kbd>Shift + arrastar</kbd></dd></div><div><dt>Somar ou tirar um</dt><dd><kbd>Shift + clique</kbd></dd></div><div><dt>Tudo</dt><dd><kbd>Ctrl A</kbd></dd></div><div><dt>Soltar a seleção</dt><dd><kbd>Esc</kbd></dd></div></dl></section><section><h3>Mexer</h3><dl><div><dt>Mover</dt><dd><kbd>Setas</kbd></dd></div><div><dt>Mover mais</dt><dd><kbd>Shift + setas</kbd></dd></div><div><dt>Duplicar</dt><dd><kbd>Ctrl D</kbd></dd></div><div><dt>Copiar e colar</dt><dd><kbd>Ctrl C, Ctrl V</kbd></dd></div><div><dt>Apagar</dt><dd><kbd>Delete</kbd></dd></div><div><dt>Para a frente</dt><dd><kbd>]</kbd></dd></div><div><dt>Para trás</dt><dd><kbd>[</kbd></dd></div><div><dt>Tirar o fundo da foto</dt><dd><kbd>R</kbd></dd></div><div><dt>Preto e branco</dt><dd><kbd>P</kbd></dd></div><div><dt>Efeitos da foto</dt><dd><kbd>X</kbd></dd></div><div><dt>Destaque do texto</dt><dd><kbd>H</kbd></dd></div><div><dt>Desfazer</dt><dd><kbd>Ctrl Z</kbd></dd></div><div><dt>Refazer</dt><dd><kbd>Ctrl Shift Z</kbd></dd></div></dl></section><section><h3>Ir para</h3><dl><div><dt>Novo texto</dt><dd><kbd>T</kbd></dd></div><div><dt>Fotos</dt><dd><kbd>F</kbd></dd></div><div><dt>Elementos</dt><dd><kbd>E</kbd></dd></div><div><dt>Cores</dt><dd><kbd>L</kbd></dd></div><div><dt>Estilo</dt><dd><kbd>S</kbd></dd></div><div><dt>Ordem</dt><dd><kbd>O</kbd></dd></div><div><dt>Tema e data</dt><dd><kbd>D</kbd></dd></div><div><dt>Álbum ao vivo</dt><dd><kbd>A</kbd></dd></div></dl></section><section><h3>Carrossel</h3><dl><div><dt>Cor do fundo</dt><dd><kbd>C</kbd></dd></div><div><dt>Montar de outro jeito</dt><dd><kbd>M</kbd></dd></div><div><dt>Mais um quadro</dt><dd><kbd>N</kbd></dd></div><div><dt>Aproximar e afastar</dt><dd><kbd>+ e −</kbd></dd></div><div><dt>Ver tudo</dt><dd><kbd>0</kbd></dd></div><div><dt>Ver no celular</dt><dd><kbd>V</kbd></dd></div><div><dt>Baixar</dt><dd><kbd>B</kbd></dd></div></dl></section></div><div class="d-pe"><button class="pil es" data-a="fechar-janela">Fechar</button></div></dialog>
+<dialog id="filtro" aria-labelledby="fl-h"><div class="fl"><div class="fl-v"><canvas id="fl-c"></canvas><div id="fl-fotos"></div></div><form method="dialog" id="fl-f"><h2 id="fl-h">Criar filtro</h2>
+  <div id="fl-r"></div>
+  <label class="liga"><input id="fl-duo" type="checkbox"><i></i>Duas cores<span id="fl-dc"><input type="color" id="fl-d1" aria-label="Cor das sombras"><input type="color" id="fl-d2" aria-label="Cor das luzes"></span></label>
+  <label class="liga"><input id="fl-ret" type="checkbox"><i></i>Pontos de impressão</label>
+  <label class="fl-t">Texto em volta<span><input id="fl-txt" type="text" maxlength="50" placeholder="Ex.: Até o próximo encontro" autocomplete="off"><input type="color" id="fl-mc" aria-label="Cor da moldura"></span></label>
+  <label class="fl-t">Nome do filtro<input id="fl-nome" type="text" maxlength="24" placeholder="Ex.: Retiro" autocomplete="off"></label>
+  <div class="d-pe"><button type="button" class="pil li" id="fl-apaga" data-a="fl-apaga">Apagar</button><button type="button" class="pil li" data-a="fl-png">Baixar moldura</button><button type="button" class="pil li" data-a="fechar-janela">Cancelar</button><button type="submit" class="pil es">Salvar</button></div></form></div></dialog>
+<dialog id="pincel" aria-labelledby="pin-h"><h2 id="pin-h">Retocar o recorte</h2><canvas id="pin-c"></canvas><div class="pin-pe"><div class="chave" role="group" aria-label="Pincel"><button id="pin-tira" data-a="pin-tira">Apagar</button><button id="pin-volta" data-a="pin-volta">Devolver</button></div><label class="pin-t">Tamanho<input id="pin-t" type="range" min="6" max="90" value="30"></label><button class="pil li" id="pin-desfaz" data-a="pin-desfaz">Desfazer</button><button class="pil li" data-a="pin-zero">Recomeçar</button><button class="pil es" data-a="pin-ok">Pronto</button></div></dialog>
+<dialog id="drive" aria-labelledby="dr-h"><h2 id="dr-h">Falta ligar o Google Drive</h2><p>O Google só libera as fotos para um site cadastrado. O cadastro é gratuito e feito uma vez só. O passo a passo está no arquivo <b>google/LEIA-ME.md</b>, na pasta do site.</p><p>Até lá, baixe as fotos do Drive e escolha no aparelho.</p><div class="d-pe"><button class="pil li" data-a="fechar-janela">Fechar</button><button class="pil es" data-a="drive-aparelho">Escolher no aparelho</button></div></dialog>
+<div id="aviso" role="status" hidden></div>
+<div id="cair" hidden>Solte para usar no carrossel</div>
+<input type="file" id="arq" accept="image/*" multiple hidden aria-label="Escolher fotos">
+<input type="file" id="arq-peca" accept=".svg,image/svg+xml,image/png,image/webp,.ttf,.otf,.woff,.woff2" multiple hidden aria-label="Escolher elementos">
+<input type="file" id="arq-fonte" accept=".ttf,.otf,.woff,.woff2" multiple hidden aria-label="Adicionar fonte">
+<script src="config.js?v=21"></script><script>if(CONFIG.url&&CONFIG.chave)document.write('<script src="lib/supabase.js?v=21"><\/script>')</script><script src="nucleo.js?v=21"></script><script src="desenho.js?v=21"></script><script src="efeitos.js?v=21"></script><script src="estilos.js?v=21"></script><script src="estilos-novos.js?v=21"></script><script src="app.js?v=21"></script><script src="story.js?v=21"></script><script src="revisao.js?v=21"></script><script src="extras.js?v=21"></script><script src="ferramentas.js?v=21"></script><script src="filtros.js?v=21"></script><script src="meus.js?v=21"></script><script src="cores.js?v=21"></script><script src="google.js?v=21"></script><script src="qr.js?v=21"></script><script src="nuvem.js?v=21"></script><script src="album.js?v=21"></script><script>iniciar()</script>
+</body>
+</html>

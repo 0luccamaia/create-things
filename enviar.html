@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-pagina="enviar">
+<head>
+<meta charset="utf-8">
+<title>Mande suas fotos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f5f6f2">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap">
+<link rel="stylesheet" href="estilo.css?v=21"><link rel="stylesheet" href="album.css?v=21">
+</head>
+<body class="g-pagina">
+<main>
+  <p id="g-evento"></p>
+  <h1 id="g-h">Abrindo o álbum</h1>
+  <form id="g-form" hidden>
+    <div id="g-fotos"></div>
+    <label id="g-quem">Seu nome<input id="g-nome" type="text" maxlength="40" autocomplete="given-name" placeholder="Como te chamam"></label>
+    <button id="g-manda" class="pil es" disabled>Enviar</button>
+    <p id="g-nota" role="status">A equipe escolhe quais entram no carrossel do Instagram.</p>
+  </form>
+  <div id="g-fim" hidden><div id="g-idas"></div><button class="pil es" id="g-mais">Mandar mais fotos</button></div>
+</main>
+<input type="file" id="g-arq" accept="image/*" multiple hidden aria-label="Escolher fotos">
+<script src="config.js?v=21"></script><script>if(CONFIG.url&&CONFIG.chave)document.write('<script src="lib/supabase.js?v=21"><\/script>')</script><script src="nucleo.js?v=21"></script><script src="nuvem.js?v=21"></script><script src="enviar.js?v=21"></script>
+</body>
+</html>

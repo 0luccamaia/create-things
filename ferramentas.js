@@ -42,7 +42,7 @@ let _pop=null;
 function abrirPop(qual){const c=$('#pop');if(!c.hidden&&_pop===qual){c.hidden=true;return}$('#fontes').hidden=true;_pop=qual;c.hidden=false;c.scrollTop=0;pintarPop()}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#pop,#barra,#aviso'))$('#pop').hidden=true});
 function pintarPop(){
-  const c=$('#pop'),rol=c.scrollTop;const ok=_pop==='fundo'?paraFundo(c):_pop==='destaque'?paraDestaque(c):paraEfeitos(c);if(!ok){c.hidden=true;return}
+  const c=$('#pop'),rol=c.scrollTop;const ok=_pop==='forma'?paraForma(c):_pop==='mais'?paraMais(c):_pop==='fundo'?paraFundo(c):_pop==='destaque'?paraDestaque(c):paraEfeitos(c);if(!ok){c.hidden=true;return}
   const r=$('#barra').getBoundingClientRect();const baixo=innerHeight-r.bottom-20;c.style.top=r.bottom+10+'px';c.style.maxHeight=Math.max(baixo,180)+'px';c.scrollTop=rol;
 }
 const paleta=()=>[...new Set(['#ffffff','#1a211b',...(S.pj.tons||[]),...(S.pj.paleta?[S.pj.paleta.c[4],S.pj.paleta.c[0]]:[]),'#e8dcc9','#bccbec','#e9ff5c','#ff5a24','#cdb4ff','#1f4a32'].map(c=>c.toLowerCase()))].slice(0,9);
@@ -55,7 +55,7 @@ const ladrilho=(nome,ligado,desenho,aoTocar)=>{const b=document.createElement('b
 
 // ---------- efeitos da foto ----------
 const EFS=[['fundo','Sem fundo'],['pb','Preto e branco'],['desf','Desfocar'],['papel','Papel'],['ret','Pontos'],['mescla','Misturar'],['sombra','Sombra'],['linha','Contorno']];
-const FORMAS=[['','Reta'],['caixa','Redonda'],['circulo','Círculo'],['selo','Selo'],['flor','Flor'],['arco','Arco'],['aspas','Aspas']];
+const FORMAS=[['','Reta'],['caixa','Redonda'],['circulo','Círculo'],['selo','Selo'],['flor','Flor'],['arco','Arco'],['placa','Placa'],['macio','Bloco macio'],['bolha','Bolha'],['hexagono','Hexágono'],['losango','Losango'],['coracao','Coração'],['aspas','Aspas']];
 const fotosSel=()=>selecionados().filter(e=>e.t==='foto');
 function soltarMoldura(e){if(!e.m)return;const j=janela(e);e.x+=j.x;e.y+=j.y;e.w=j.w;e.h=j.h;delete e.m;delete e.leg}
 function ligarEfeito(k){
@@ -63,7 +63,7 @@ function ligarEfeito(k){
   mudar(()=>l.forEach(e=>{const ef={...e.ef};if(liga){if(k==='fundo'){soltarMoldura(e);e.meuFundo=true;S.fotos.get(e.foto).semGente=S.fotos.get(e.foto).recErro=false}if(k==='linha'||k==='sombra')soltarMoldura(e);if(k==='mescla')soltarMoldura(e);ef[k]=k==='linha'?(S.pj.tons&&S.pj.tons[0])||'#ffffff':k==='desf'?.6:1}else{delete ef[k];if(k==='desf')delete ef.desfF;if(k==='fundo'){delete e.mira;e.z=Math.max(1,e.z||1);focar(e,S.fotos.get(e.foto))}}
     if(Object.keys(ef).length)e.ef=ef;else delete e.ef}));pintarPop();
 }
-function porForma(k){mudar(()=>fotosSel().forEach(e=>{soltarMoldura(e);if(k)e.forma=k;else delete e.forma;delete e.mira;if(k==='caixa'||k==='arco')e.r=Math.min(e.w,e.h)*.1;else delete e.r;if(k==='circulo'||k==='flor'){const d=Math.min(e.w,e.h);if(Math.max(e.w,e.h)/d<1.35){e.x+=(e.w-d)/2;e.y+=(e.h-d)/2;e.w=e.h=d}}if(!k&&e.ef&&e.ef.fundo)e.z=Math.max(1,e.z||1);if(!(e.ef&&e.ef.fundo&&k))focar(e,S.fotos.get(e.foto))}));pintarPop()}
+function porForma(k){mudar(()=>fotosSel().forEach(e=>{soltarMoldura(e);if(k)e.forma=k;else delete e.forma;delete e.mira;if(ARREDONDA.has(k))e.r=Math.min(e.w,e.h)*(k==='caixa'||k==='arco'?.1:TIPOS[k][3]||0);else delete e.r;if(['circulo','flor','bolha','coracao'].includes(k)){const d=Math.min(e.w,e.h);if(Math.max(e.w,e.h)/d<1.35){e.x+=(e.w-d)/2;e.y+=(e.h-d)/2;e.w=e.h=d}}if(!k&&e.ef&&e.ef.fundo)e.z=Math.max(1,e.z||1);if(!(e.ef&&e.ef.fundo&&k))focar(e,S.fotos.get(e.foto))}));pintarPop()}
 function amostra(c,cv,e,extra){ // quadradinho com a foto e um efeito só
   const f=S.fotos.get(e.foto),n={t:'foto',id:'x',foto:e.foto,x:0,y:0,w:42,h:42,...extra};focar(n,f);if(extra.ef&&extra.ef.fundo&&f.recM)mirar(n,f);
   const p=extra.dentro?6:0,U=cv.width/42;c.fillStyle=extra.bg||S.pj.fundo;c.fillRect(0,0,cv.width,cv.height);if(extra.bg==='x'){for(let i=0;i<8;i++)for(let j=0;j<8;j++){c.fillStyle=(i+j)%2?'#dfe4dc':'#fff';c.fillRect(i*21,j*21,21,21)}}
@@ -77,7 +77,8 @@ function paraEfeitos(c){
     const i=d.querySelector('input'),b=d.querySelectorAll('button');i.oninput=()=>{lembrar();l.forEach(x=>{x.ef={...x.ef,desf:+i.value}});pedir()};i.onchange=()=>marcar();
     b[0].onclick=()=>{mudar(()=>l.forEach(x=>{x.ef={...x.ef};delete x.ef.desfF}));pintarPop()};b[1].onclick=()=>{mudar(()=>l.forEach(x=>{x.ef={...x.ef,desfF:1};x.meuFundo=true;const f=S.fotos.get(x.foto);f.semGente=f.recErro=false}));pintarPop()};c.append(d)}
   const fm=document.createElement('div');fm.className='formas';fm.innerHTML='<span>Forma</span>';
-  FORMAS.forEach(([k,n])=>{const b=document.createElement('button');b.setAttribute('aria-pressed',(e.forma||(e.r?'caixa':''))===k&&!e.m);b.setAttribute('aria-label',n);b.title=n;const v=tela(72,72),x=v.getContext('2d');x.scale(2,2);x.translate(4,4);x.fillStyle=getComputedStyle(b).color;x.fill(caminhoForma(k||'caixa',28,28,k==='caixa'?8:k==='arco'?2:0));b.append(v);b.onclick=()=>porForma(k);fm.append(b)});c.append(fm);
+  FORMAS.forEach(([k,n])=>{const b=document.createElement('button');b.setAttribute('aria-pressed',(e.forma||(e.r?'caixa':''))===k&&!e.m);b.setAttribute('aria-label',n);b.title=n;const v=tela(72,72),x=v.getContext('2d');x.scale(2,2);x.translate(4,4);x.fillStyle=getComputedStyle(b).color;x.fill(caminhoForma(k||'caixa',28,28,k==='caixa'?8:k==='arco'?2:TIPOS[k]&&TIPOS[k][3]?28*TIPOS[k][3]:0));b.append(v);b.onclick=()=>porForma(k);fm.append(b)});c.append(fm);
+  if(!e.m&&ARREDONDA.has(e.forma||'caixa'))c.append(regua('Cantos',0,1,.01,cantoDe(e),v=>l.forEach(x=>{if(!x.m)porCanto(x,v)})));
   if((on('fundo')||l.every(x=>x.ef&&x.ef.desfF))&&l.length===1&&f.recM){const b=document.createElement('button');b.className='pil es larga';b.innerHTML=IC.pincel+'Retocar o recorte';b.onclick=()=>abrirPincel(f);c.append(b)}
   if(on('linha'))c.append(linhaCores('Contorno',e.ef.linha,k=>{mudar(()=>l.forEach(x=>{x.ef={...x.ef,linha:k}}));pintarPop()}));
   if(on('fundo')&&e.forma)c.append(linhaCores('Atrás',e.cf||'#ff5a24',k=>{mudar(()=>l.forEach(x=>{x.cf=k}));pintarPop()}));
@@ -116,7 +117,8 @@ function paraDestaque(c){
   const l=selecionados().filter(e=>e.t==='txt');if(!l.length)return false;c.textContent='';const e=l[0],k0=e.d?e.d.k:'',g=document.createElement('div');g.className='lads';
   DESTAQUES.forEach(([k,n])=>g.append(ladrilho(n,k0===k,(x,cv)=>{const cr=(e.d&&e.d.c)||(S.pj.tons&&S.pj.tons[0])||'#e9ff5c',bg=k==='sombra'?'#7f8f84':'#eef0ea';x.fillStyle=bg;x.fillRect(0,0,168,168);const t={t:'txt',id:'y',txt:k==='seta'?'Dia':'Dia\nbom',x:0,y:0,w:50,s:k==='pilula'?13:15,f:e.f,p:e.p,ls:e.ls,lh:1.2,c:noFundo(k)?LETRA(cr):k==='sombra'?'#ffffff':k==='contorno'?LETRA(cr):'#1a211b',...(k?{d:{k,c:cr}}:{})};if(k==='pilula'||k==='seta')t.txt='Dia';
     const w=Math.max(...compor(t).l.map(v=>largura(t,v)))*t.s,m=Math.min(1,28/w);t.s*=m;t.x=(42-w*m)/2-(k==='seta'?2:0);t.y=(42-caixa(t).h)/2;x.save();x.scale(4,4);desenharEl(x,t,S.pj,{...amb(),U:4});x.restore()},()=>porDestaque(k))));
-  c.append(g);if(k0&&k0!=='sombra')c.append(linhaCores('Cor',e.d.c,k=>porDestaque(k0,k)));c.append(linhaCores('Letra',e.c,k=>{mudar(()=>l.forEach(x=>{x.c=k}));pintarPop()}));return true;
+  c.append(g);if(k0&&k0!=='sombra')c.append(linhaCores('Cor',e.d.c,k=>porDestaque(k0,k)));c.append(linhaCores('Letra',e.c,k=>{mudar(()=>l.forEach(x=>{x.c=k}));pintarPop()}));
+  const p=document.createElement('div');p.className='par';p.append(ligarPop('Tudo em maiúsculas',!!e.alta,v=>{mudar(()=>l.forEach(x=>{if(v)x.alta=1;else delete x.alta;if(x.linha&&!x.cabe&&!x.repete)x.w=largura(x,letrasDe(x).replace(/\n/g,' '))*x.s+.5}));pintarPop()}));c.append(p);return true;
 }
 // ---------- fundo da tira ----------
 function paraFundo(c){
@@ -128,16 +130,16 @@ function paraFundo(c){
   const r=document.createElement('div');r.className='par';r.append(p,o);c.append(r);return true;
 }
 // letra que sumiria no fundo novo troca de cor; a que está sobre foto fica como está
-function acertarLetras(pj){const k=pj.fundo,nova=LETRA(k);pj.els.forEach(e=>{const some=c=>contraste(lumi(c),lumi(k))<2.2;if(e.t==='txt'&&!(e.d&&noFundo(e.d.k))&&some(e.c)&&!pj.els.some(q=>q.t==='foto'&&dentroDe(e,q)))e.c=nova;else if((e.t==='trac'||(e.t==='forma'&&(e.l||e.h<1)))&&contraste(lumi(e.c),lumi(k))<1.3)e.c=nova})}
+function acertarLetras(pj){const k=pj.fundo,nova=LETRA(k);pj.els.forEach(e=>{const some=c=>contraste(lumi(c),lumi(k))<2.2;if(e.t==='txt'&&!(e.d&&noFundo(e.d.k))&&some(e.c)&&!pj.els.some(q=>q.t==='foto'&&dentroDe(e,q)))e.c=nova;else if((e.t==='trac'||e.t==='des'||(e.t==='forma'&&(e.l||e.h<1)))&&contraste(lumi(e.c),lumi(k))<1.3)e.c=nova})}
 const dentroDe=(t,q)=>{const a=caixa(t),b=caixa(q),x=a.x+a.w/2,y=a.y+a.h/2;return x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h};
 
 // ---------- formas na aba Elementos ----------
 const PECAS_F=[['caixa','Retângulo',44,30],['pilula','Pílula',46,16],['circulo','Círculo',34,34],['lacre','Lacre',32,32],['estrela','Estrela',30,30],['flor','Flor',36,36],['petala','Pétalas',44,44],['selo','Selo',44,54],['seta','Seta',46,16],['aspas','Aspas',36,30],['arco','Arco',36,46],['aro','Aro',40,40],['fio','Fio',60,.5]];
-function novaForma(k){const[,,w,h]=PECAS_F.find(p=>p[0]===k),x=meioVisivel(),e={t:'forma',k:k==='aro'?'circulo':k==='fio'?'caixa':k,c:(S.pj.tons&&S.pj.tons[0])||'#ff5a24',x:x-w/2,y:62-h/2,w,h,rot:0};if(k==='aro')e.l=.5;if(k==='fio')e.c=corTexto();if(k==='arco')e.r=2;porMeu(e)}
+let novaForma=function(k){const[,,w,h]=PECAS_F.find(p=>p[0]===k),x=meioVisivel(),e={t:'forma',k:k==='aro'?'circulo':k==='fio'?'caixa':k,c:(S.pj.tons&&S.pj.tons[0])||'#ff5a24',x:x-w/2,y:62-h/2,w,h,rot:0};if(k==='aro')e.l=.5;if(k==='fio')e.c=corTexto();if(k==='arco')e.r=2;porMeu(e)}
 function novoQuadro(){const x=Math.floor(meioVisivel()/100)*100;porMeu({t:'quadro',txt:S.pj.tema||S.pj.nome||'',c:(S.pj.tons&&S.pj.tons[0])||'#2f6bff',f:'Switzer',p:600,ls:.06,s:3.4,x:x+12,y:16,w:76,h:92,rot:0})}
 const gradeFormas=()=>(OCULTOS.has('qd')?'':`<button class="peca" data-qd aria-label="Moldura de texto" title="Moldura de texto"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 12h76v76H12zM26 26h48v48H26z"/><path stroke-dasharray="7 4" stroke-width="5" d="M19 19h62v62H19z"/></svg>${TX}</button>`)+PECAS_F.filter(p=>!OCULTOS.has('fm:'+p[0])).map(([k,n,w,h])=>{const m=Math.min(88/w,88/h),W=w*m,H=Math.max(3,h*m);return`<button class="peca" data-fm="${k}" aria-label="${n}" title="${n}"><svg viewBox="0 0 100 100"></svg>${TX}</button>`}).join('');
 function vestirFormas(){ // o mesmo desenho da tira, em miniatura
-  $$('#corpo [data-fm]').forEach(b=>{const[k,,w,h]=PECAS_F.find(p=>p[0]===b.dataset.fm),c=tela(116,116),x=c.getContext('2d'),m=Math.min(104/w,104/h);x.translate((116-w*m)/2,(116-Math.max(h*m,4))/2);x.fillStyle=x.strokeStyle='#1a211b';const p=caminhoForma(k==='aro'?'circulo':k==='fio'?'caixa':k,w*m,Math.max(4,h*m),k==='arco'?6:0);if(k==='aro'){x.lineWidth=4;x.stroke(p)}else x.fill(p);c.style.cssText='width:58px;height:58px';b.replaceChildren(c,...b.querySelectorAll('.tx'))});
+  $$('#corpo [data-fm]').forEach(b=>{const[k,,w,h]=PECAS_F.find(p=>p[0]===b.dataset.fm),c=tela(116,116),x=c.getContext('2d'),m=Math.min(104/w,104/h);x.translate((116-w*m)/2,(116-Math.max(h*m,4))/2);x.fillStyle=x.strokeStyle='#1a211b';const p=caminhoForma(k==='aro'?'circulo':k==='fio'?'caixa':k,w*m,Math.max(4,h*m),(TIPOS[k][3]||0)*Math.min(w,h)*m,k==='janela'?{g:12}:{ah:20});if(k==='aro'){x.lineWidth=4;x.stroke(p)}else x.fill(p,k==='janela'?'evenodd':'nonzero');c.style.cssText='width:58px;height:58px';b.replaceChildren(c,...b.querySelectorAll('.tx'))});
 }
 $('#corpo').addEventListener('click',e=>{const f=e.target.closest('[data-fm]');if(f)novaForma(f.dataset.fm);else if(e.target.closest('[data-qd]'))novoQuadro()});
 Object.assign(TECLAS,{r:()=>fotosSel().length&&ligarEfeito('fundo'),p:()=>fotosSel().length&&ligarEfeito('pb'),x:()=>fotosSel().length&&abrirPop('efeitos'),h:()=>selecionados().some(e=>e.t==='txt')&&abrirPop('destaque')});

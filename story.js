@@ -3,11 +3,11 @@
 const SA=1920/10.8, S_ALTO=250/10.8, S_BAIXO=SA-340/10.8; // o Instagram cobre 250 px em cima e 340 embaixo
 const lumi=h=>{if(h.length===4)h='#'+[...h.slice(1)].map(c=>c+c).join('');const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const contraste=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-const legivel=(c,fundo)=>contraste(lumi(c),lumi(fundo))<2.6?corTexto():c;
+const legivel=(c,fundo)=>contraste(lumi(c),lumi(fundo))<3.3?LETRA(fundo):c;
 function textoStory(t){
   const tit=t.chave==='titulo',txt=t.chave&&/^frase/.test(t.chave)?t.txt.replace(/\n/g,' '):t.txt;
   const s=tit?Math.min(t.s,26):t.chave==='palavra'?32:t.chave==='fim'?17:t.chave==='ficha'?5.4:Math.max(7.6,Math.min(18,t.s*1.4));
-  const e={id:uid(),t:'txt',txt,x:9,y:0,w:82,s,f:t.f,p:t.p,c:t.c,ls:t.ls,lh:Math.max(t.lh||1,.94),...(t.d?{d:t.d}:{}),auto:{linhas:tit?3:t.chave==='palavra'?1:t.chave==='fim'?2:5}};
+  const e={id:uid(),t:'txt',txt,x:9,y:0,w:82,s,f:t.f,p:t.p,c:t.c,ls:t.ls,lh:Math.max(t.lh||1,.94),...(t.al?{al:t.al}:{}),...(t.alta?{alta:1}:{}),...(t.d?{d:t.d}:{}),auto:{linhas:tit?3:t.chave==='palavra'?1:t.chave==='fim'?2:5}};
   return e;
 }
 function montarStory(pj){
@@ -16,11 +16,16 @@ function montarStory(pj){
   // cada texto e elemento segue a foto mais próxima na tira
   const dona=t=>{if(t.chave==='titulo'||t.chave==='ficha')return pg[0];if(t.chave==='fim')return pg[pg.length-1];const pr=t.de&&pg.find(p=>p.e&&p.e.id===t.de);if(pr)return pr;const b=caixa(t),m=b.x+b.w/2,n=b.y+b.h/2;let d=1e9,o=pg[0];
     for(const p of pg)if(p.e){const q=Math.hypot(Math.max(p.e.x-m,0,m-p.e.x-p.e.w),Math.max(p.e.y-n,0,n-p.e.y-p.e.h))+Math.abs(meio(p.e)-m)*.05;if(q<d){d=q;o=p}}return o};
-  for(const e of pj.els)if(e.t==='txt'&&e.txt.trim())dona(e).tx.push(e);else if(e.t==='img'||e.t==='trac'||(e.t==='forma'&&(e.meu||(!e.l&&['estrela','lacre'].includes(e.k)))))dona(e).ex.push(e);
-  return pg.map((p,i)=>pagina(pj,p,i===0,i===pg.length-1));
+  // peças juntas (adesivo com texto, placa com seta) continuam juntas
+  const gs=new Map();pj.els.forEach(e=>{if(e.gr)gs.set(e.gr,[...(gs.get(e.gr)||[]),e])});gs.forEach((l,k)=>{if(l.length<2||l.some(e=>e.t==='foto'||e.chave==='titulo'||e.chave==='fim'||e.chave==='ficha'))return gs.delete(k);
+    const bs=l.map(caixa),x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),u={grupo:l,meu:l[0].meu,t:'grupo',x,y,w:Math.max(...bs.map(b=>b.x+b.w))-x,h:Math.max(...bs.map(b=>b.y+b.h))-y,de:(l.find(e=>e.de)||{}).de};dona(u).ex.push(u)});
+  for(const e of pj.els)if(gs.has(e.gr))continue;else if(e.t==='txt'&&e.txt.trim())dona(e).tx.push(e);else if(e.t==='img'||e.t==='trac'||e.t==='des'||(e.t==='fita'&&e.meu)||(e.t==='forma'&&(e.meu||(!e.l&&['estrela','lacre'].includes(e.k)))))dona(e).ex.push(e);
+  // na mistura, cada story fica com a cor do trecho de onde a foto veio
+  const cor=p=>{const m=p.e&&meio(p.e),f=pj.els.find(q=>q.fd&&m>=q.x&&m<q.x+q.w);return f?f.c:pj.fundo};
+  return pg.map((p,i)=>{const fundo=cor(p),l=pagina({...pj,fundo},p,i===0,i===pg.length-1);l.fundo=fundo;return l});
 }
 function pagina(pj,p,prim,ult){
-  const els=[],moldura=p.e&&p.e.m,cedro=['serra','fogueira','tarja','moldura'].includes(raiz(pj)),recortada=p.e&&p.e.ef&&p.e.ef.fundo&&S.fotos.get(p.e.foto).recM,alt=l=>l.reduce((s,t)=>s+caixa(t).h+5,l.length?-5:0),qd=pj.els.find(e=>e.t==='quadro'),fm=pj.filtro&&pj.filtro.moldura,emb=qd||fm?7:0,util=S_BAIXO-S_ALTO-8-emb*2,topo=S_ALTO+4+emb;
+  const els=[],moldura=p.e&&p.e.m,cedro=['serra','fogueira','tarja','moldura','contorno'].includes(raiz(pj)),recortada=p.e&&p.e.ef&&p.e.ef.fundo&&S.fotos.get(p.e.foto).recM,alt=l=>l.reduce((s,t)=>s+caixa(t).h+5,l.length?-5:0),qd=pj.els.find(e=>e.t==='quadro'),fm=pj.filtro&&pj.filtro.moldura,emb=qd||fm?7:0,util=S_BAIXO-S_ALTO-8-emb*2,topo=S_ALTO+4+emb;
   const pares=p.tx.map(t=>({t,n:Object.assign(textoStory(t),emb?{x:14,w:72}:{})})),cima=pares.filter(a=>a.t.chave==='titulo'||a.t.chave==='ficha').sort((a,b)=>(b.t.chave==='titulo')-(a.t.chave==='titulo')).map(a=>a.n),resto=pares.filter(a=>a.t.chave!=='titulo'&&a.t.chave!=='ficha').map(a=>a.n);
   const apertar=(l,max)=>{let g=0;while(alt(l)>max&&g++<40)l.forEach(t=>t.s*=.94)},pilha=(l,y)=>{l.forEach(t=>{t.y=y;y+=caixa(t).h+5});return y};
   if(!p.e){const l=[...cima,...resto];apertar(l,util);l.forEach(t=>t.c=t.d&&noFundo(t.d.k)?t.c:legivel(t.c,pj.fundo));pilha(l,topo+(util-alt(l))/2);return l}
@@ -32,6 +37,7 @@ function pagina(pj,p,prim,ult){
   }else if(fim){apertar(resto,34);const h=alt(resto);g.h=S_BAIXO-4-h-8;resto.forEach(t=>t.c=t.d&&noFundo(t.d.k)?t.c:legivel(t.c,pj.fundo));pilha(resto,g.h+8)}
   else{
     apertar(cima,46);apertar(resto,44);[...cima,...resto].forEach(t=>t.c=t.d&&noFundo(t.d.k)?t.c:legivel(t.c,pj.fundo));
+    const vaga=util-66-(moldura?22:0);if(alt(cima)+alt(resto)>vaga){apertar(cima,resto.length?vaga*.55:vaga);apertar(resto,Math.max(8,vaga-alt(cima)))}
     const hc=cima.length?alt(cima)+8:0,hr=resto.length?alt(resto)+8:0,banda=cedro&&!moldura&&ar>1.2;
     g.w=moldura==='post'?82:moldura==='polaroid'?76:banda?100:82;g.x=(100-g.w)/2;g.m=moldura;g.leg=p.e.leg;g.r=p.e.r||0;
     const extra=moldura==='post'?alturaPost(g.w,0):moldura==='polaroid'?alturaPola(g.w,0):0,sobra=util-hc-hr-extra;
@@ -40,16 +46,16 @@ function pagina(pj,p,prim,ult){
   }
   focar(g,f,.4);if(recortada)mirar(g,f);const meu=(pj.st||{})[f.id];if(meu)Object.assign(g,meu);
   els.push(g,...cima,...resto);
-  for(const e of p.ex){const b=caixa(e),k=Math.min(1.5,Math.max(.7,g.w/p.e.w)),w=Math.min(80,b.w*k),h=b.h*w/b.w,q=v=>Math.max(-.6,Math.min(.6,v)),
+  for(const e of p.ex){const b=e.grupo?e:caixa(e),k=Math.min(1.5,Math.max(.7,g.w/p.e.w)),w=Math.min(80,b.w*k),h=b.h*w/b.w,q=v=>Math.max(-.6,Math.min(.6,v)),
     x=g.x+g.w/2+q((b.x+b.w/2-p.e.x-p.e.w/2)/p.e.w)*g.w-w/2,y=g.y+g.h/2+q((b.y+b.h/2-p.e.y-p.e.h/2)/p.e.h)*Math.min(g.h,110)-h/2;
-    const X=Math.max(4,Math.min(96-w,x)),Y=Math.max(S_ALTO+2,Math.min(S_BAIXO-2-h,y));if(e.t==='forma'&&!e.meu&&[...cima,...resto].some(t=>{const k=caixa(t);return X<k.x+k.w*.8&&Y<k.y+k.h+1&&Y+h>k.y-1}))continue;els.push({...e,id:uid(),x:X,y:Y,w,h})}
+    const X=Math.max(4,Math.min(96-w,x)),Y=Math.max(S_ALTO+2,Math.min(S_BAIXO-2-h,y));if(e.grupo){const f=w/b.w;e.grupo.forEach(o=>{const n={...clone(o),id:uid()};escalar(n,o,f);n.x=X+(o.x-b.x)*f;n.y=Y+(o.y-b.y)*f;els.push(n)});continue}if(e.t==='forma'&&!e.meu&&[...cima,...resto].some(t=>{const k=caixa(t);return X<k.x+k.w*.8&&Y<k.y+k.h+1&&Y+h>k.y-1}))continue;{const n={...e,id:uid()};escalar(n,e,w/e.w);els.push({...n,x:X,y:Y,w,h})}}
   if(qd||fm)els.push({id:uid(),t:'quadro',f:'Switzer',p:600,ls:.06,s:3.3,...(qd||{}),...(fm?{txt:fm.txt,c:fm.c,ct:undefined}:{}),x:4,y:S_ALTO-3,w:92,h:S_BAIXO-S_ALTO+6,rot:0});
   return els;
 }
 
 // ---------- folhas: o que vai para a prévia e para o arquivo ----------
 const ehStory=()=>S.formato==='story';
-function folhas(){return ehStory()?montarStory(S.pj).map(els=>({pj:{...S.pj,els},x0:0,h:SA})):Array.from({length:S.pj.n},(_,i)=>({pj:S.pj,x0:i*100,h:QA}))}
+function folhas(){return ehStory()?montarStory(S.pj).map(els=>({pj:{...S.pj,els,fundo:els.fundo},x0:0,h:SA})):Array.from({length:S.pj.n},(_,i)=>({pj:S.pj,x0:i*100,h:QA}))}
 function folhaEm(cv,f,W,o={}){const d=o.d||dpr();cv.width=Math.round(W*d);cv.height=Math.round(W*f.h/100*d);cv.style.width=W+'px';cv.style.height=W*f.h/100+'px';desenhar(cv.getContext('2d'),f.pj,{...amb(o),U:cv.width/100,x0:f.x0,w:100})}
 
 // tira de leitura, com cortes, números e marcas

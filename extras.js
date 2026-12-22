@@ -29,7 +29,7 @@ function pintarFichaBotao(){const t=fichaTxt(S.pj),b=$('#e-ficha');b.lastElement
 // ---------- fontes ----------
 const FONTES=[['Boska',400],['Zodiak',800],['Switzer',600],['Caveat',700],['Clash Display',600],['Cabinet Grotesk',800],['Sentient',400],['Chillax',500],['Gambarino',400],['Melodrama',500],['Tanker',400]].map(([f,p])=>({f,p,nome:f}));
 S.fontes=[];
-const carregarFontes=pj=>Promise.race([Promise.all([...new Set(pj.els.filter(e=>e.t==='txt'||e.t==='quadro').map(e=>fonteCSS(e,20)))].map(f=>document.fonts.load(f,'Olá ção').catch(()=>{}))),new Promise(r=>setTimeout(r,4000))]);
+const carregarFontes=pj=>Promise.race([Promise.all([...new Set(pj.els.filter(e=>e.t==='txt'||comFaixa(e)).map(e=>fonteCSS(e,20)))].map(f=>document.fonts.load(f,'Olá ção').catch(()=>{}))),new Promise(r=>setTimeout(r,4000))]);
 async function vestirFonte(x){const f='minha_'+x.id,face=new FontFace(f,await x.blob.arrayBuffer());await face.load();document.fonts.add(face);S.fontes.push({f,p:400,nome:x.nome,id:x.id,fora:x.fora})}
 const ehFonte=a=>/\.(ttf|otf|woff2?)$/i.test(a.name||'');
 async function novasFontes(arqs){
@@ -39,10 +39,10 @@ async function novasFontes(arqs){
 }
 async function usarFonte(x){
   await document.fonts.load(`${x.p} 20px "${x.f}"`,'Olá ção').catch(()=>{});
-  mudar(()=>selecionados().filter(e=>e.t==='txt'||e.t==='quadro').forEach(e=>{e.f=x.f;e.p=x.p;if(e.chave)S.pj.fontes={...S.pj.fontes,[e.chave]:{f:x.f,p:x.p}}}));pintarFontes();
+  mudar(()=>selecionados().filter(e=>e.t==='txt'||comFaixa(e)).forEach(e=>{e.f=x.f;e.p=x.p;if(e.chave)S.pj.fontes={...S.pj.fontes,[e.chave]:{f:x.f,p:x.p}}}));pintarFontes();
 }
 function pintarFontes(){
-  const e=selecionados().find(e=>e.t==='txt'||e.t==='quadro'),c=$('#fontes');if(!e){c.hidden=true;return}const rol=c.scrollTop;c.textContent='';
+  const e=selecionados().find(e=>e.t==='txt'||comFaixa(e)),c=$('#fontes');if(!e){c.hidden=true;return}const rol=c.scrollTop;c.textContent='';
   const n=document.createElement('button');n.className='f-nova';n.innerHTML=IC.mais+'Adicionar fonte';n.onclick=()=>$('#arq-fonte').click();c.append(n);
   [...S.fontes].filter(x=>!x.fora).reverse().concat(FONTES).forEach(x=>{const b=document.createElement('button');b.textContent=x.nome;b.style.font=`${x.p} 23px/1.1 "${x.f}"`;b.setAttribute('aria-pressed',e.f===x.f);b.onclick=()=>usarFonte(x);if(x.id){const t=document.createElement('i'),por=v=>{x.fora=v;marcarFora(x.id,v);if(!$('#fontes').hidden)pintarFontes()};t.className='tx';t.innerHTML=IC.x;t.title='Excluir fonte';t.onclick=ev=>{ev.stopPropagation();por(true);avisar(`${x.nome} excluída da lista`,7000,['Desfazer',()=>por(false)])};b.append(t)}c.append(b)});c.scrollTop=rol;
 }
@@ -68,14 +68,14 @@ function lacar(ev,aoClicar){
     const s=new Set([...ja,...ids]);$$('#camada .alca').forEach(q=>q.classList.toggle('dentro',s.has(q.dataset.id)))},
    soltar(m){l&&l.remove();if(m)escolherVarios([...ja,...ids]);else aoClicar()},cancelar(){l&&l.remove();pintarAlcas()}});
 }
-function arrastarGrupo(ev,id){
+function arrastarGrupo(ev,id,novo){
   const g=selecionados(),p0=g.map(e=>({x:e.x,y:e.y})),bs=g.map(caixa),x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),w=Math.max(...bs.map(b=>b.x+b.w))-x,h=Math.max(...bs.map(b=>b.y+b.h))-y;
   arrasto(ev,{mover(dx,dy,p){lembrar();const U=S.U,f=7/U;let X=dx/U,Y=dy/U;const mx=encaixar([x+X,x+X+w/2,x+X+w],alvosX(),f),my=encaixar([y+Y,y+Y+h/2,y+Y+h],[0,8,62.5,117,125],f);if(mx)X+=mx.d;if(my)Y+=my.d;
-    g.forEach((e,i)=>{e.x=p0[i].x+X;e.y=p0[i].y+Y;atualizarCaixa(e)});guias(mx?[mx.a]:[],my?[my.a]:[]);rolar(p);pintarNums();pedir()},
-   soltar(m){guias();if(!m)return escolherEl(id);marcar();pintarTudo();pintarPasta()}});
+    g.forEach((e,i)=>{e.x=p0[i].x+X;e.y=p0[i].y+Y;atualizarCaixa(e)});porContornoG();guias(mx?[mx.a]:[],my?[my.a]:[]);rolar(p);pintarNums();pedir()},
+   soltar(m){guias();if(!m)return novo?null:escolherEl(id);marcar();pintarTudo();pintarPasta()}});
 }
 const semVinculo=e=>{const n={...clone(e),id:uid(),meu:true};delete n.chave;delete n.de;return n};
-function porCopias(l,dx=7,dy=7){if(!l.length)return;const n=l.map(e=>({...semVinculo(e),x:e.x+dx,y:e.y+dy}));mudar(()=>{S.pj.els.push(...n)});escolherVarios(n.map(e=>e.id))}
+function porCopias(l,dx=7,dy=7){if(!l.length)return;const gs={},n=l.map(e=>({...semVinculo(e),x:e.x+dx,y:e.y+dy,...(e.gr?{gr:gs[e.gr]||(gs[e.gr]=uid())}:{})}));mudar(()=>{S.pj.els.push(...n)});escolherVarios(n.map(e=>e.id))}
 function praPonta(frente){const s=new Set(selecionados().map(e=>e.id));if(!s.size)return;mudar(()=>{const a=S.pj.els.filter(e=>s.has(e.id)),b=S.pj.els.filter(e=>!s.has(e.id));S.pj.els=frente?[...b,...a]:[...a,...b]})}
 Object.assign(ACOES,{duplicar(){porCopias(selecionados())},fontes:abrirFontes,ficha(){abrirFicha()},atalhos(){$('#atalhos').showModal()},'fechar-janela'(b){b.closest('dialog').close()},'mais-fonte'(){$('#arq-fonte').click()}});
 
@@ -84,13 +84,13 @@ const livre=e=>document.body.dataset.tela==='editor'&&!/INPUT|TEXTAREA|SELECT/.t
 const MARCA='create-things:';
 ['copy','cut'].forEach(t=>addEventListener(t,e=>{if(!livre(e))return;const l=selecionados();if(!l.length)return;e.preventDefault();e.clipboardData.setData('text/plain',MARCA+JSON.stringify(l));if(t==='cut')ACOES.apagar()}));
 addEventListener('paste',e=>{if(!livre(e))return;const t=e.clipboardData.getData('text/plain');if(!t.startsWith(MARCA))return;e.preventDefault();e.stopImmediatePropagation();
-  try{const l=JSON.parse(t.slice(MARCA.length)).filter(x=>x&&['foto','txt','img','trac','forma','quadro'].includes(x.t)&&(x.t!=='foto'||S.fotos.has(x.foto))&&(x.t!=='img'||S.pecas.has(x.peca))&&[x.x,x.y,x.w].every(Number.isFinite));if(!l.length)return;const m=Math.min(...l.map(x=>x.x)),z=Math.max(...l.map(x=>x.x+x.w)),v=meioVisivel(),perto=v>m-60&&v<z+60;porCopias(l,perto?7:v-(m+z)/2,perto?7:0)}catch(_){}},true);
-const TECLAS={t:()=>novoTexto('frase'),f:()=>irAba('fotos'),e:()=>irAba('elementos'),s:()=>irAba('estilo'),l:()=>irAba('cores'),o:()=>ACOES.ordem(),m:()=>ACOES['outro-jeito'](),v:()=>ACOES.previa(),b:()=>ACOES.baixar(),n:()=>ACOES['mais-quadro'](),d:()=>ACOES.ficha(),a:()=>ACOES.album(),'+':()=>ACOES.maior(),'=':()=>ACOES.maior(),'-':()=>ACOES.menor(),'0':()=>ACOES.tudo(),'[':()=>praPonta(false),']':()=>praPonta(true),'?':()=>ACOES.atalhos()};
+  try{const l=JSON.parse(t.slice(MARCA.length)).filter(x=>x&&['foto','txt','img','trac','forma','quadro','fita','des'].includes(x.t)&&(x.t!=='foto'||S.fotos.has(x.foto))&&(x.t!=='img'||S.pecas.has(x.peca))&&[x.x,x.y,x.w].every(Number.isFinite));if(!l.length)return;const m=Math.min(...l.map(x=>x.x)),z=Math.max(...l.map(x=>x.x+x.w)),v=meioVisivel(),perto=v>m-60&&v<z+60;porCopias(l,perto?7:v-(m+z)/2,perto?7:0)}catch(_){}},true);
+const TECLAS={t:()=>novoTexto('frase'),f:()=>irAba('fotos'),e:()=>irAba('elementos'),s:()=>irAba('estilo'),u:()=>{irAba('estilo');abrirUnir()},l:()=>irAba('cores'),o:()=>ACOES.ordem(),m:()=>ACOES['outro-jeito'](),v:()=>ACOES.previa(),b:()=>ACOES.baixar(),n:()=>ACOES['mais-quadro'](),d:()=>ACOES.ficha(),a:()=>ACOES.album(),'+':()=>ACOES.maior(),'=':()=>ACOES.maior(),'-':()=>ACOES.menor(),'0':()=>ACOES.tudo(),'[':()=>praPonta(false),']':()=>praPonta(true),'?':()=>ACOES.atalhos()};
 const irAba=a=>$(`#abas [data-aba=${a}]`).click();
 addEventListener('keydown',e=>{
   if(!livre(e)||e.altKey)return;const k=e.key.toLowerCase(),s=selecionados(),seta={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];
   if(e.ctrlKey||e.metaKey){if(k==='a'){e.preventDefault();escolherVarios(S.pj.els.map(x=>x.id))}else if(k==='d'){e.preventDefault();ACOES.duplicar()}return}
-  if(seta&&s.length&&S.modo!=='enquadrar'&&!e.target.closest('#abas,#corpo')){e.preventDefault();const p=e.shiftKey?5:1;marcar();lembrar();s.forEach(x=>{x.x+=seta[0]*p;x.y+=seta[1]*p});marcar();s.forEach(atualizarCaixa);pintarNums();pedir();return}
+  if(seta&&s.length&&S.modo!=='enquadrar'&&!e.target.closest('#abas,#corpo')){e.preventDefault();const p=e.shiftKey?5:1;marcar();lembrar();s.forEach(x=>{x.x+=seta[0]*p;x.y+=seta[1]*p});marcar();s.forEach(atualizarCaixa);porContornoG();pintarNums();pedir();return}
   if((k==='delete'||k==='backspace')&&S.grupo.size){e.preventDefault();ACOES.apagar();return}
   if(k==='enter'&&S.sel&&!S.modo&&!e.target.closest('button,.alca')){e.preventDefault();const x=pega(S.sel);x.t==='txt'?escrever():x.t==='foto'&&ACOES.enquadrar();return}
   if(e.repeat&&!'+-='.includes(k))return;if(TECLAS[k]){e.preventDefault();$('#fontes').hidden=true;TECLAS[k]()}

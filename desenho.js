@@ -5,17 +5,19 @@ const QL=100, QA=125;
 const med=tela(4,4).getContext('2d');
 const fonteCSS=(e,s)=>`${e.p||400} ${s}px "${e.f}", ${/Boska|Zodiak|Sentient|Gambarino|Melodrama/.test(e.f)?'serif':'sans-serif'}`;
 function largura(e,txt){med.font=fonteCSS(e,100);if('textRendering'in med)med.textRendering='geometricPrecision';if('letterSpacing'in med)med.letterSpacing=(e.ls||0)*100+'px';return med.measureText(txt).width/100}
+const letrasDe=e=>e.alta?e.txt.toLocaleUpperCase('pt-BR'):e.txt;
+const recuo=(e,l)=>e.al==='c'?(e.w-l)/2:e.al==='d'?e.w-l:0; // alinhamento: quanto a linha anda para a direita
 function quebrar(e,s){
-  if(e.linha)return[e.txt.replace(/\n/g,' ')];
+  if(e.linha)return[letrasDe(e).replace(/\n/g,' ')];
   const out=[];
-  for(const par of e.txt.split('\n')){let l='';for(const p of par.split(' ')){const t=l?l+' '+p:p;if(l&&largura(e,t)*s>e.w){out.push(l);l=p}else l=t}out.push(l)}
+  for(const par of letrasDe(e).split('\n')){let l='';for(const p of par.split(' ')){const t=l?l+' '+p:p;if(l&&largura(e,t)*s>e.w){out.push(l);l=p}else l=t}out.push(l)}
   return out;
 }
 // tamanho e linhas; textos "auto" diminuem até caber
 function compor(e){
   let s=e.s;
   if(e.auto){const L=e.auto.linhas,min=e.s*.3;while(s>min){const l=quebrar(e,s);if(l.length<=L&&l.every(t=>largura(e,t)*s<=e.w))break;s*=.95}}
-  if(e.linha&&e.cabe)s=Math.min(e.s,e.cabe/Math.max(.1,largura(e,e.txt.replace(/\n/g,' '))));
+  if(e.linha&&e.cabe)s=Math.min(e.s,e.cabe/Math.max(.1,largura(e,letrasDe(e).replace(/\n/g,' '))));
   return{s,l:quebrar(e,s)};
 }
 const DICA='Escreva aqui';
@@ -68,7 +70,7 @@ function linhaTexto(c,e,s,txt,x,y,traco){const K=100/s;c.save();c.translate(x,y)
 function curto(e,s,txt,max){if(largura(e,txt)*s<=max)return txt;while(txt&&largura(e,txt+'…')*s>max)txt=txt.slice(0,-1);return txt.trimEnd()+'…'}
 function desenharEl(c,e0,pj,amb){
   const e=comDica(e0);if(e.fantasma&&!amb.editor)return;if(amb.pular===e.id)return;
-  const b=caixa(e);c.save();c.translate(b.x+b.w/2,b.y+b.h/2);if(e.rot)c.rotate(e.rot*Math.PI/180);c.translate(-b.w/2,-b.h/2);
+  const b=caixa(e);c.save();if(e.op!=null)c.globalAlpha=e.op;c.translate(b.x+b.w/2,b.y+b.h/2);if(e.rot)c.rotate(e.rot*Math.PI/180);c.translate(-b.w/2,-b.h/2);
   if(e.t==='foto'){
     const f=amb.fotos.get(e.foto),j=janela(e);
     if(e.m){c.save();c.shadowColor='rgba(25,32,50,.32)';c.shadowBlur=5*amb.U;c.shadowOffsetY=1.6*amb.U;c.fillStyle='#fff';redondo(c,0,0,b.w,b.h,(e.m==='post'?3.5:.8)*j.m);c.fill();c.restore()}
@@ -81,13 +83,14 @@ function desenharEl(c,e0,pj,amb){
     }
     if(e.m==='polaroid'&&e.leg){const m=j.m,F={f:'Caveat',p:500,ls:0};c.fillStyle='#2a312b';c.textBaseline='middle';linhaTexto(c,F,7.6*m,curto(F,7.6*m,e.leg,b.w-9*m),4.4*m,j.y+j.h+6.6*m)}
   }else if(e.t==='txt'){
-    const k=compor(e),lh=k.s*(e.lh||1);c.fillStyle=e.c;c.textBaseline='alphabetic';if(e.fantasma)c.globalAlpha=.42;else if(e.d)destacar(c,e,k,lh,amb.U);
-    k.l.forEach((t,i)=>{let x=0;const y=lh*i+lh/2+k.s*.33;linhaTexto(c,e,k.s,t,x,y);if(e.repete&&!e.fantasma){const w=largura(e,t)*k.s+k.s*.28;if(w>1)for(x=w;x<b.w;x+=w)linhaTexto(c,e,k.s,t,x,y)}});
+    const k=compor(e),lh=k.s*(e.lh||1);c.fillStyle=e.c;c.textBaseline='alphabetic';if(e.fantasma)c.globalAlpha=.42;else if(e.d&&e.d.c)destacar(c,e,k,lh,amb.U);
+    k.l.forEach((t,i)=>{let x=e.repete||!e.al?0:recuo(e,largura(e,t)*k.s);const y=lh*i+lh/2+k.s*.33;linhaTexto(c,e,k.s,t,x,y);if(e.repete&&!e.fantasma){const w=largura(e,t)*k.s+k.s*.28;if(w>1)for(x=w;x<b.w;x+=w)linhaTexto(c,e,k.s,t,x,y)}});
   }else if(e.t==='img'){
     const a=amb.pecas.get(e.peca);if(a&&a.img)c.drawImage(a.img,0,0,b.w,b.h);
   }else if(e.t==='forma'){
-    const p=caminhoForma(e.k,b.w,b.h,e.r||0);if(e.l){c.strokeStyle=e.c;c.lineWidth=e.l;c.stroke(p)}else{c.fillStyle=e.c;c.fill(p)}
+    const p=caminhoForma(e.k,b.w,b.h,e.r||0,e);if(e.so){c.shadowColor='rgba(8,12,10,.42)';c.shadowBlur=4*amb.U;c.shadowOffsetY=1.6*amb.U}if(e.l&&e.k!=='janela'){c.strokeStyle=e.c;c.lineWidth=e.l;c.lineJoin=e.r?'round':'miter';c.stroke(p)}else{c.fillStyle=e.c;c.fill(p,e.k==='janela'?'evenodd':'nonzero')}
   }else if(e.t==='quadro')molduraTexto(c,e,b);
+  else if(e.t==='fita')desenharFita(c,e,b,amb.U);else if(e.t==='des')desenharRisco(c,e,b);
   else if(e.t==='trac'){
     c.strokeStyle=e.c;c.lineWidth=2.6;c.lineCap=c.lineJoin='round';c.scale(b.w/100,b.h/100);c.stroke(new Path2D(TRACOS[e.k]));
   }

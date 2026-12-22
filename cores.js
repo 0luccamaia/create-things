@@ -61,20 +61,22 @@ const lerCor=(e,k)=>k==='dc'?e.d&&e.d.c:k==='dc2'?e.d&&e.d.c2:k==='li'?e.ef&&e.e
 const porCor=(e,k,v)=>{if(k==='dc')e.d={...e.d,c:v};else if(k==='dc2')e.d={...e.d,c2:v};else if(k==='li')e.ef={...e.ef,linha:v};else e[k]=v};
 const camposCor=e=>['c','cf','dc','dc2','li'].filter(k=>typeof lerCor(e,k)==='string');
 function atrasDe(pj,t){const i=pj.els.indexOf(t);for(let j=i-1;j>=0;j--){const q=pj.els[j];if(!dentroDe(t,q))continue;if(q.t==='foto'||q.t==='img')return null;if(q.t==='forma'&&!q.l&&q.h>6)return q.c}return pj.fundo}
+// letra solta que ficou quase da cor do que está atrás dela volta a aparecer
+const lerBem=pj=>pj.els.forEach(t=>{if(t.t!=='txt'||t.meu||(t.d&&noFundo(t.d.k)))return;const f=atrasDe(pj,t);if(f&&contr(t.c,f)<2.4)t.c=LETRA(f)});
 function pintarPaleta(pj,p){
   const b=pj.cor0||(pj.cor0={fundo:pj.fundo,tons:pj.tons||null,...(pj.fundoMeu?{meu:pj.fundoMeu}:{})}),antes=pj.paleta?pj.paleta.c:[b.fundo,...(b.tons||[])],papel=v=>{const i=antes.slice(0,4).findIndex(c=>c.toLowerCase()===v);return i<0?null:'@'+i},
-    cor=o=>o==='@d'?p?p.c[3]:'#ff5a24':o[0]!=='@'?o:p?p.c[+o[1]]:+o[1]?(b.tons||TONS0)[o[1]-1]:b.fundo,co=new Map();
-  pj.els.forEach(e=>{const m={};if(e.t==='foto'&&e.forma&&!e.cf&&e.ef&&e.ef.fundo){e.cf='#ff5a24';e.co={...e.co,cf:['@d','#ff5a24']}}camposCor(e).forEach(k=>{const v=lerCor(e,k),g=e.co&&e.co[k],letra=k==='c'&&e.t==='txt';let o=g&&g[1]===v?g[0]:(!(letra&&TINTAS.includes(v.toLowerCase()))&&papel(v.toLowerCase()))||v;const n=cor(o);if(n!==v)porCor(e,k,n);m[k]=[o,n]});co.set(e,m)});
-  if(!p){pj.fundo=b.fundo;if(b.tons)pj.tons=b.tons;else delete pj.tons;if(b.meu)pj.fundoMeu=b.meu;else delete pj.fundoMeu;delete pj.paleta;delete pj.cor0;pj.els.forEach(e=>{if(e.co&&e.co.cf&&e.co.cf[0]==='@d'||co.get(e).cf&&co.get(e).cf[0]==='@d')delete e.cf;delete e.co});return}
+    cor=o=>o==='@d'?p?p.c[3]:'#ff5a24':o[2]==='s'?sombrear(cor(o.slice(0,2)),.78):o[0]!=='@'?o:p?p.c[+o[1]]:+o[1]?(b.tons||TONS0)[o[1]-1]:b.fundo,co=new Map();
+  pj.els.forEach(e=>{const m={};if(e.t==='foto'&&e.forma&&!e.cf&&e.ef&&e.ef.fundo){e.cf='#ff5a24';e.co={...e.co,cf:['@d','#ff5a24']}}camposCor(e).forEach(k=>{const v=lerCor(e,k),g=e.co&&e.co[k],letra=k==='c'&&e.t==='txt';let o=g&&g[1]===v?g[0]:(!(letra&&TINTAS.includes(v.toLowerCase()))&&papel(v.toLowerCase()))||v;const dele=o[0]==='@'&&g&&g[2],n=!p&&dele?dele:cor(o);if(n!==v)porCor(e,k,n);m[k]=dele?[o,n,dele]:[o,n]});co.set(e,m)});
+  if(!p){pj.fundo=b.fundo;if(b.tons)pj.tons=b.tons;else delete pj.tons;if(b.meu)pj.fundoMeu=b.meu;else delete pj.fundoMeu;delete pj.paleta;delete pj.cor0;pj.els.forEach(e=>{if(e.co&&e.co.cf&&e.co.cf[0]==='@d'||co.get(e).cf&&co.get(e).cf[0]==='@d')delete e.cf;const q=Object.entries(co.get(e)).filter(([,x])=>x[2]);if(q.length)e.co=Object.fromEntries(q);else delete e.co});return}
   pj.fundo=p.c[0];pj.tons=p.c.slice(1,4);delete pj.fundoMeu;pj.paleta={id:p.id,nome:p.nome,c:[...p.c]};
   // a letra nunca some: sobre cor, escolhe a primeira da paleta que se lê bem
-  const letra=p.c[4],aj=(e,k,v)=>{if(lerCor(e,k)===v)return;porCor(e,k,v);const m=co.get(e);m[k]=[m[k]?m[k][0]:v,v]},melhor=(l,f,min=3.6)=>{const n=c=>Math.min(...f.map(x=>contr(c,x)));return l.find(c=>n(c)>=min)||[...l,'#1a211b','#ffffff'].sort((x,y)=>n(y)-n(x))[0]};
+  const letra=p.c[4],aj=(e,k,v)=>{if(lerCor(e,k)===v)return;porCor(e,k,v);const m=co.get(e);m[k]=[m[k]?m[k][0]:v,v,...(m[k]&&m[k][2]?[m[k][2]]:[])]},melhor=(l,f,min=3.6)=>{const n=c=>Math.min(...f.map(x=>contr(c,x)));return l.find(c=>n(c)>=min)||[...l,'#1a211b','#ffffff'].sort((x,y)=>n(y)-n(x))[0]};
   pj.els.forEach(e=>{const m=co.get(e);
     if(e.t==='txt'){
       if(e.d&&noFundo(e.d.k)){const c=melhor([letra,p.c[0]],[e.d.c],4.6);if(e.d.c2&&contr(c,e.d.c2)<3){const d=melhor([letra,p.c[0]],[e.d.c,e.d.c2],4.6);if(contr(d,e.d.c)<3||contr(d,e.d.c2)<3){aj(e,'dc2',e.d.c);aj(e,'c',c)}else aj(e,'c',d)}else aj(e,'c',c);return}
       const f=atrasDe(pj,e);if(f){const o=m.c[0],l=o[0]==='@'?[cor(o),letra]:[...(!b.tons&&e.chave==='titulo'?[p.c[1]]:[]),letra];aj(e,'c',melhor(l,[f]))}
       if(e.d&&e.d.k==='contorno'&&contr(e.c,e.d.c)<3.2)aj(e,'dc',melhor([p.c[2],p.c[3],p.c[0],letra],[e.c]));
-    }else if((e.t==='trac'||(e.t==='forma'&&(e.l||e.h<1)))&&(TINTAS.includes(m.c[0])||contr(e.c,p.c[0])<1.5))aj(e,'c',letra)});
+    }else if((e.t==='trac'||e.t==='des'||(e.t==='forma'&&(e.l||e.h<1)))&&(TINTAS.includes(m.c[0])||contr(e.c,p.c[0])<1.5))aj(e,'c',letra)});
   pj.els.forEach(e=>{const m=co.get(e);Object.keys(m).forEach(k=>{if(m[k][0]===m[k][1])delete m[k]});if(Object.keys(m).length)e.co=m;else delete e.co});
 }
 // ao salvar um estilo, as cores da paleta passam a ser as cores dele

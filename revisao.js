@@ -14,8 +14,8 @@ function revisar(tudo){
     else if(estica>2)por('pequena',e,{h:'Foto pequena',p:'Neste tamanho ela sai sem nitidez.',b:'Escolher outra'})}
   if(ehStory())return tudo?L:L.filter(x=>!(pj.aceitos||[]).includes(x.chave)); // no story não há corte
   for(const e of pj.els)if(e.t==='txt'&&e.txt.trim()&&!e.repete){
-    const k=compor(e),ls=linhasDe(e),dir=e.x+Math.max(...ls),b=caixa(e),larg=pj.n*100;
-    const fora=e.x<-.5||dir>larg+.5||b.y<-2||b.y+b.h>127;let corte=0;if(k.s<18)for(let c=100;c<larg;c+=100)if(ls.some(l=>e.x<c-.6&&e.x+l>c+.6))corte=c;
+    const k=compor(e),ls=linhasDe(e),rc=ls.map(l=>e.x+recuo(e,l)),esq=Math.min(...rc),dir=Math.max(...ls.map((l,i)=>rc[i]+l)),b=caixa(e),larg=pj.n*100;
+    const fora=esq<-.5||dir>larg+.5||b.y<-2||b.y+b.h>127;let corte=0;if(k.s<18)for(let c=100;c<larg;c+=100)if(ls.some((l,i)=>rc[i]<c-.6&&rc[i]+l>c+.6))corte=c;
     if(fora)por('fora',e,{h:'Texto para fora',p:'Uma parte não aparece na imagem.',b:'Trazer para dentro'});
     else if(corte)por('corte',e,{h:'Texto no corte',p:'A frase sai partida em dois quadros.',b:'Afastar do corte',q:[corte/100,corte/100+1]});
     else if(e.d){if(contraste(lumi(e.c),lumi(e.d.c))<1.9)por('claro',e,{h:'Texto difícil de ler',p:'A letra se mistura com o destaque.',b:'Mudar a cor',cor:LETRA(e.d.c)})}
@@ -26,13 +26,14 @@ function revisar(tudo){
 }
 // leva o texto para dentro de um quadro: testa larguras e lugares e fica com o mais perto que esteja livre
 function acomodar(e){
+  if(e.al){const r=Math.max(...linhasDe(e)),d=recuo(e,r);e.x+=d;e.w=r+.6}
   const r0=Math.max(...linhasDe(e));if(r0>84){delete e.linha;delete e.cabe;e.w=84;let g=0;while(Math.max(...linhasDe(e))>84&&g++<60)e.s*=.95}
   const w0=Math.max(...linhasDe(e))+.6,s=compor(e).s,b0=caixa(e),n=S.pj.n,at=Math.max(0,Math.min(n-1,Math.floor((e.x+w0/2)/100)));let m=null;
-  const outros=S.pj.els.filter(o=>o!==e&&o.t!=='trac'&&!(o.t==='txt'&&!o.txt.trim())).map(o=>({o,b:caixa(o)})).filter(({o,b})=>!(o.t==='foto'&&b.h>110));
+  const outros=S.pj.els.filter(o=>o!==e&&o.t!=='trac'&&o.t!=='des'&&!(o.t==='txt'&&!o.txt.trim())).map(o=>({o,b:caixa(o)})).filter(({o,b})=>!(o.t==='foto'&&b.h>110));
   for(const w of e.linha?[w0]:[w0,60,48,37]){if(w>w0)continue;const v={...e,w,s};delete v.auto;const rw=Math.max(...linhasDe(v));if(rw>w+.7)continue;const h=caixa(v).h;if(h>112)continue;
     for(const q of[at-1,at,at+1])if(q>=0&&q<n){const a=q*100+8,z=q*100+92-rw;for(const x of new Set([Math.max(a,Math.min(z,e.x)),a,z,Math.max(a,Math.min(z,q*100+56))]))for(const y of new Set([Math.max(6,Math.min(119-h,b0.y)),Math.max(6,119-h),8])){
       let c=Math.abs(x-e.x)+Math.abs(y-b0.y)*.7+(w0-w)*.25;for(const{b}of outros){const lx=Math.min(b.x+b.w,x+rw)-Math.max(b.x,x)+2,ly=Math.min(b.y+b.h,y+h)-Math.max(b.y,y)+2;if(lx>0&&ly>0)c+=150+lx*ly*.2}
-      if(!m||c<m.c)m={c,x,y,w,h}}}}
+      if(!m||c<m.c)m={c,x,y,w:e.al?rw+.6:w,h}}}}
   if(!m)return;delete e.auto;e.s=s;e.w=m.w;e.x=m.x;e.y=e.anc==='b'?m.y+m.h:m.y;
 }
 const NUM=['','Um','Dois','Três','Quatro','Cinco','Seis','Sete','Oito','Nove','Dez'];

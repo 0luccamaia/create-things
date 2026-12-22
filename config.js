@@ -5,9 +5,4 @@ window.CONFIG={
   url:'',    // https://xxxxxxxx.supabase.co
   chave:'',  // sb_publishable_...
   site:'',   // endereço público do site, se o QR precisar apontar para outro lugar. Ex.: https://meusite.com/
-  // Google Drive (passo a passo em google/LEIA-ME.md). Os dois valores podem ficar no site.
-  google:{
-    cliente:'', // 000000000000-xxxx.apps.googleusercontent.com
-    chave:''    // chave de API, limitada ao endereço do site
-  }
 };

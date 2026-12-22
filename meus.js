@@ -12,7 +12,7 @@ async function marcarFora(id,v){try{const d=await pede((await bd()).transaction(
 function excluirElemento(b){
   const p=b.dataset.p&&S.pecas.get(b.dataset.p);
   if(p){const usa=S.pj.els.some(e=>e.peca===p.id),por=v=>{p.fora=v;marcarFora(p.id,v);pintarPasta()};por(true);avisar(usa?'Elemento excluído da barra. No carrossel ele continua.':'Elemento excluído',7000,['Desfazer',()=>por(false)]);return}
-  const k=b.dataset.tr?'tr:'+b.dataset.tr:b.dataset.fm?'fm:'+b.dataset.fm:'qd';OCULTOS.add(k);gravarOcultos();pintarPasta();avisar('Elemento excluído',7000,['Desfazer',()=>{OCULTOS.delete(k);gravarOcultos();pintarPasta()}]);
+  const k=b.dataset.tr?'tr:'+b.dataset.tr:b.dataset.pe?'pe:'+b.dataset.pe:b.dataset.fm?'fm:'+b.dataset.fm:'qd';OCULTOS.add(k);gravarOcultos();pintarPasta();avisar('Elemento excluído',7000,['Desfazer',()=>{OCULTOS.delete(k);gravarOcultos();pintarPasta()}]);
 }
 function devolverFoto(id){const f=S.foras.get(id);if(!f)return;S.foras.delete(id);delete f.fora;S.fotos.set(id,f);if(S.pj.tiradas)S.pj.tiradas=S.pj.tiradas.filter(x=>x!==id);gravarFotos([f])}
 const acudirFotos=()=>S.pj.els.forEach(e=>{if(e.t==='foto'&&!S.fotos.has(e.foto))devolverFoto(e.foto)}); // Ctrl Z depois de excluir
@@ -22,12 +22,12 @@ function excluirFoto(id){
   if(usa)mudar(()=>{S.pj.els=S.pj.els.filter(e=>e.foto!==id)});else pintarPasta();if(id.startsWith('a_')){S.pj.tiradas=[...(S.pj.tiradas||[]),id];salvar()}
   const h=S.hist.length;avisar(usa?'Foto excluída, também do carrossel':'Foto excluída',7000,['Desfazer',()=>{devolverFoto(id);if(usa&&S.hist.length===h)ACOES.desfazer();else{pintarPasta();salvar()}}]);
 }
-const estilosVisiveis=()=>[...S.meus.filter(x=>!x.fora).sort((a,b)=>b.quando-a.quando).map(x=>x.id),...ORDEM_ESTILOS].filter(k=>!OCULTOS.has('est:'+k));
+const estilosVisiveis=()=>[...(temMistura()?['mistura']:[]),...S.meus.filter(x=>!x.fora).sort((a,b)=>b.quando-a.quando).map(x=>x.id),...ORDEM_ESTILOS].filter(k=>!OCULTOS.has('est:'+k));
 // nas três versões: um estilo da pessoa por vez, com dois do site
 function rodizio(){const v=new Set(estilosVisiveis()),m=[...v].filter(k=>ESTILOS[k].meu),d=RODIZIO.filter(k=>v.has(k)),l=[];while(m.length||d.length){if(m.length)l.push(m.shift());l.push(...d.splice(0,2))}return l}
 function excluirEstilo(k){
   const l=estilosVisiveis(),i=l.indexOf(k);if(l.length<2)return avisar('Precisa ficar pelo menos um estilo.');
-  const x=S.meus.find(m=>m.id===k),por=v=>{if(x){x.fora=v;marcarFora(k,v)}else{v?OCULTOS.add('est:'+k):OCULTOS.delete('est:'+k);gravarOcultos()}if(S.aba==='estilo')pintarEstilos()};
+  const x=S.meus.find(m=>m.id===k),por=v=>{if(k==='mistura')S.pj.mistura={...S.pj.mistura,fora:v};else if(x){x.fora=v;marcarFora(k,v)}else{v?OCULTOS.add('est:'+k):OCULTOS.delete('est:'+k);gravarOcultos()}if(S.aba==='estilo')pintarEstilos()};
   if(S.estilo===k)S.estilo=l[i+1]||l[i-1];por(true);avisar(`${ESTILOS[k].nome} excluído dos estilos`,7000,['Desfazer',()=>{S.estilo=k;por(false)}]);
 }
 const alvoExcluir=t=>{const b=t.closest('.mini[data-f],.peca:not(.nova),.pal[data-x],#corpo .faixa[data-est],#corpo nav [data-est]');return b&&(S.tirando||t.closest('.tx'))?b:null};
@@ -41,14 +41,14 @@ Object.assign(ACOES,{'tirar-modo'(){modoExcluir(!S.tirando)},trazer(b){ocultosDe
 
 // ---------- estilo próprio: guarda o desenho sem as fotos ----------
 const meioX=e=>{const b=caixa(e);return b.x+b.w/2},r2=v=>typeof v==='number'?Math.round(v*100)/100:v,plano=t=>(t||'').replace(/\s+/g,' ').trim();
-const CAMPOS=['t','x','y','w','h','rot','r','m','forma','cf','ef','per','veu'];
+const CAMPOS=['t','x','y','w','h','rot','r','m','forma','cf','ef','per','veu','op','gr'];
 function modelo(pj){
   const fe=pj.els.filter(e=>e.t==='foto').sort((a,b)=>meioX(a)-meioX(b)),fs=fe.map(e=>S.fotos.get(e.foto)).filter(Boolean),els=[];
   for(const e of pj.els){
     if(e.t==='foto'){const n={i:fe.indexOf(e)};CAMPOS.forEach(k=>{if(e[k]!=null)n[k]=r2(e[k])});els.push(n);continue}
     if(e.t==='txt'&&!e.txt.trim()&&!e.chave)continue;
     const n={...e,o:e.o||e.id};delete n.id;delete n.co;Object.keys(n).forEach(k=>n[k]=r2(n[k]));
-    if(e.t==='txt'||e.t==='quadro'){const t=plano(e.txt),d=fe.findIndex(x=>x.id===e.de),f=d>=0&&S.fotos.get(fe[d].foto);if(d>=0){n.de=d;n.v='momento';if(/\n/.test(e.txt)||(!t&&!e.d))n.nl=1}else delete n.de;
+    if(e.t==='txt'||comFaixa(e)){const t=plano(e.txt),d=fe.findIndex(x=>x.id===e.de),f=d>=0&&S.fotos.get(fe[d].foto);if(d>=0){n.de=d;n.v='momento';if(/\n/.test(e.txt)||(!t&&!e.d))n.nl=1}else delete n.de;
       if(d<0){if(t&&t===pj.tema)n.v='tema';else if(e.chave!=='titulo'&&t&&t===pj.nome)n.v='nome';else if(e.t==='txt'&&(e.chave==='palavra'||(t&&t===palavraDoDia(fs))))n.v='palavra';else if(fs.some(q=>t&&t===momento(q)))n.v='momento'}
       if(e.chave==='titulo'&&!e.linha&&!e.auto){const k=compor(e);n.auto={linhas:Math.max(2,k.l.length)};n.s=r2(k.s)}}
     els.push(n);
@@ -58,7 +58,7 @@ function modelo(pj){
 // o que muda de um carrossel para outro (textos, fotos) não conta: serve para saber se o desenho é novo
 const assinatura=pj=>{let h=5381;const s=JSON.stringify([pj.fundo,pj.textura,modelo(pj).els.map(({o,txt,v,nl,w,chave,de,meu,...e})=>e.linha?e:{...e,w})]);for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 
-const cruza=(e,X)=>{if(e.t==='forma'||e.t==='trac')return false;const b=caixa(e),w=e.t==='txt'?Math.max(...linhasDe(e)):b.w;return b.x<X-5&&b.x+w>X+5};
+const cruza=(e,X)=>{if(['forma','trac','des'].includes(e.t))return false;const b=caixa(e),w=e.t==='txt'?Math.max(...linhasDe(e)):b.w,x=b.x+(e.t==='txt'?recuo(e,w):0);return x<X-5&&x+w>X+5};
 // encaixa o desenho na quantidade de fotos: tira ou repete quadros inteiros sempre que dá
 function ajustarVagas(M,k){
   let els=M.els,n=M.n;const vagas=l=>l.filter(e=>e.t==='foto').length;if(vagas(els)===k)return{els,n};
@@ -71,12 +71,12 @@ function ajustarVagas(M,k){
     const b=[...bl].sort((p,q)=>vagas(q.els)-vagas(p.els)||q.a-p.a)[0],l=b.els.filter(e=>e.t==='foto').sort((p,q)=>p.w*p.h-q.w*q.h),e=l.find(v=>!(b===bl[0]&&v.i===0))||l[0];b.els=b.els.filter(v=>v!==e&&!(v.de===e.i&&v.t==='txt'));falta++;
     const junto=(a1,a2,b1,b2)=>Math.min(a2,b2)-Math.max(a1,b1)>.6*Math.max(a2-a1,b2-b1);
     for(const v of l){if(v===e||v.m||v.forma||v.per||v.rot)continue;const dx=Math.max(e.x-v.x-v.w,v.x-e.x-e.w),dy=Math.max(e.y-v.y-v.h,v.y-e.y-e.h);if(junto(e.y,e.y+e.h,v.y,v.y+v.h)&&dx>-3&&dx<16){const x=Math.min(e.x,v.x);v.w=Math.max(e.x+e.w,v.x+v.w)-x;v.x=x;break}if(junto(e.x,e.x+e.w,v.x,v.x+v.w)&&dy>-3&&dy<16){const y=Math.min(e.y,v.y);v.h=Math.max(e.y+e.h,v.y+v.h)-y;v.y=y;break}}
-    for(let c=b.n-1;c>=0&&b.n>1;c--){const x0=c*100,tem=b.els.some(v=>v.t!=='forma'&&v.t!=='trac'&&(q=>q.x<x0+94&&q.x+q.w>x0+6)(caixa(v)));if(tem)continue;b.els=b.els.filter(v=>{const m=meioX(v);if(m>=x0&&m<x0+100)return false;if(m>=x0+100)v.x-=100;return true});b.n--}
+    for(let c=b.n-1;c>=0&&b.n>1;c--){const x0=c*100,tem=b.els.some(v=>!['forma','trac','des'].includes(v.t)&&(q=>q.x<x0+94&&q.x+q.w>x0+6)(caixa(v)));if(tem)continue;b.els=b.els.filter(v=>{const m=meioX(v);if(m>=x0&&m<x0+100)return false;if(m>=x0+100)v.x-=100;return true});b.n--}
     if(!b.els.length&&bl.length>1)bl=bl.filter(v=>v!==b)}
   let j=0;const fimB=()=>bl.length>1?bl.length-1:bl.length,total=()=>bl.reduce((s,b)=>s+b.n,0),meio=bl.slice(1,-1).filter(b=>vagas(b.els));
   while(falta>0&&total()<20){
     const c=meio.filter(b=>vagas(b.els)<=falta&&total()+b.n<=20);j++;let novo;
-    if(c.length){const b=c[(j-1)%c.length];novo={n:b.n,els:clone(b.els.filter(e=>!e.meu)).map(e=>({...e,...(e.o?{o:e.o+'_'+j}:{}),...(e.chave?{chave:e.chave+'_'+j}:{}),...(e.i!=null?{i:e.i+j*100}:{}),...(e.de!=null?{de:e.de+j*100}:{})}))}}
+    if(c.length){const b=c[(j-1)%c.length];novo={n:b.n,els:clone(b.els.filter(e=>!e.meu)).map(e=>({...e,...(e.o?{o:e.o+'_'+j}:{}),...(e.gr?{gr:e.gr+'_'+j}:{}),...(e.chave?{chave:e.chave+'_'+j}:{}),...(e.i!=null?{i:e.i+j*100}:{}),...(e.de!=null?{de:e.de+j*100}:{})}))}}
     else{const l=els.filter(e=>e.t==='foto').sort((a,b)=>a.i-b.i),b=clone(l[1]||l[0]||{t:'foto'});delete b.veu;delete b.per;Object.assign(b,{i:900+j},b.m?{w:84,x:8,h:b.m==='post'?alturaPost(84,76):alturaPola(84,84)}:{x:12,y:12,w:76,h:101});if(b.m)b.y=(125-b.h)/2;novo={n:1,els:[b]}}
     bl.splice(fimB(),0,novo);falta-=vagas(novo.els)}
   let x=0;const out=[];bl.forEach(b=>{b.els.forEach(e=>{e.x+=x*100;out.push(e)});x+=b.n});n=x;
@@ -90,10 +90,10 @@ function montarMeu(mod,fs,pj,o,r){
   const falas=[...FALAS].sort(()=>r()-.5),de={};let q=0;vg.forEach((e,i)=>{e.id=uid();if(e.i!=null)de[e.i]=e});
   els.forEach(e=>{delete e.q;if(e.t==='foto'){const i=vg.indexOf(e),f=l[i];delete e.i;if(!f)return;e.foto=f.id;if(e.m)e.leg=pj.legendas[f.id]??momento(f);focar(e,f);o.els.push(e);return}
     e.id=uid();
-    if(e.t==='txt'||e.t==='quadro'){const d=e.de!=null?de[e.de]:null,f=d&&S.fotos.get(d.foto),ja=!e.chave&&antes.find(a=>a.o===e.o||a.id===e.o),meu=e.chave&&pj.textos[e.chave],m=momento(f||(e.v==='momento'?l[0]:null));
+    if(e.t==='txt'||comFaixa(e)){const d=e.de!=null?de[e.de]:null,f=d&&S.fotos.get(d.foto),ja=!e.chave&&antes.find(a=>a.o===e.o||a.id===e.o),meu=e.chave&&pj.textos[e.chave],m=momento(f||(e.v==='momento'?l[0]:null));
       if(d)e.de=d.id;else delete e.de;
-      e.txt=e.chave==='titulo'?pj.nome||'Nosso encontro':meu!=null?meu:ja&&ja.txt?ja.txt:e.v==='momento'?(m?(e.nl?m.replace(', ',',\n'):m):e.d?falas[q++%falas.length]:''):e.v==='palavra'?palavraDoDia(fs)||falas[q++%falas.length]:e.v==='tema'?pj.tema||(e.t==='quadro'?'Até o próximo encontro':''):e.v==='nome'?pj.nome||'Nosso encontro':e.txt;
-      if(e.t==='txt'&&e.linha&&!e.cabe&&!e.repete&&e.txt){const w=largura(e,e.txt.replace(/\n/g,' '))*e.s+.5;if(w>84){e.s*=84/w;e.w=84}else e.w=w;const c=Math.floor(e.x/100)+1;if(c<n&&cruza(e,c*100)&&e.w<86)e.x=foraDoCorte(e.x,e.w,n)}
+      e.txt=e.chave==='titulo'?pj.nome||'Nosso encontro':meu!=null?meu:ja&&ja.txt?ja.txt:e.v==='momento'?(m?(e.nl?m.replace(', ',',\n'):m):e.d?falas[q++%falas.length]:''):e.v==='palavra'?palavraDoDia(fs)||falas[q++%falas.length]:e.v==='tema'?pj.tema||(comFaixa(e)?'Até o próximo encontro':''):e.v==='nome'?pj.nome||'Nosso encontro':e.txt;
+      if(e.t==='txt'&&e.linha&&!e.cabe&&!e.repete&&e.txt){const w=largura(e,letrasDe(e).replace(/\n/g,' '))*e.s+.5;if(w>84){e.s*=84/w;e.w=84}else e.w=w;const c=Math.floor(e.x/100)+1;if(c<n&&cruza(e,c*100)&&e.w<86)e.x=foraDoCorte(e.x,e.w,n)}
       delete e.v;delete e.nl;if(!e.txt.trim()&&!e.chave)return}
     o.els.push(e)});
   return n;

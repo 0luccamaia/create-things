@@ -1,17 +1,50 @@
 // Efeitos de foto, formas, textura de papel e destaques de texto. Só desenho: a tela fica em ferramentas.js.
 'use strict';
 // ---------- formas (preenchidas, ou como recorte da foto) ----------
-function caminhoForma(k,w,h,r=0){
+// polígono com os cantos arredondados, para fora ou para dentro
+function arredondar(p,pts,r){
+  const n=pts.length;if(!(r>0)){pts.forEach((q,i)=>p[i?'lineTo':'moveTo'](q[0],q[1]));p.closePath();return p}
+  const m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s=m(pts[n-1],pts[0]);p.moveTo(...s);
+  for(let i=0;i<n;i++){const a=pts[(i+n-1)%n],b=pts[i],c=pts[(i+1)%n],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u)||1e-6,lv=Math.hypot(...v)||1e-6,g=Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/lu/lv))),q=Math.min(r,Math.min(lu,lv)/2*Math.tan(g/2));p.arcTo(b[0],b[1],...m(b,c),Math.max(0,q));p.lineTo(...m(b,c))}
+  p.closePath();return p;
+}
+// formas de cantos retos: os pontos, para arredondar depois
+const PONTAS={
+  placa:(w,h)=>{const c=Math.min(w,h)*.3;return[[0,0],[w-c,0],[w,c],[w,h],[c,h],[0,h-c]]},
+  hexagono:(w,h)=>[[w*.25,0],[w*.75,0],[w,h/2],[w*.75,h],[w*.25,h],[0,h/2]],
+  losango:(w,h)=>[[w/2,0],[w,h/2],[w/2,h],[0,h/2]],
+  triangulo:(w,h)=>[[w/2,0],[w,h],[0,h]],
+  macio:(w,h)=>[[0,h*.2],[w,0],[w,h],[0,h]],
+  macioB:(w,h)=>[[0,0],[w,0],[w,h*.8],[0,h]],
+  folhaE:(w,h)=>[[0,0],[w,h*.12],[w,h],[0,h*.88]],
+  folhaD:(w,h)=>[[0,h*.12],[w,0],[w,h*.88],[0,h]],
+  balao:(w,h)=>{const b=h*.8;return[[0,0],[w,0],[w,b],[w*.44,b],[w*.18,h],[w*.22,b],[0,b]]},
+  flecha:(w,h)=>{const c=Math.max(w*.2,w-Math.min(w*.55,h*.62));return[[0,h*.31],[c,h*.31],[c,0],[w,h/2],[c,h],[c,h*.69],[0,h*.69]]},
+  pasta:(w,h,o)=>{const t=Math.min(h*.24,o.ah||11),a=(o.ax||0)*w,z=Math.min(w,a+(o.aw||.42)*w),e=t*.55,l=[];
+    if(a<1)l.push([0,0]);else l.push([0,t],[a-e<1?0:a-e,t],[a,0]);if(z>w-e-1)l.push([w,0]);else l.push([z,0],[z+e,t],[w,t]);l.push([w,h],[0,h]);return l},
+  estrela:(w,h)=>Array.from({length:18},(_,i)=>{const a=i*Math.PI/9-Math.PI/2,q=i%2?.25:.5;return[w*(.5+q*Math.cos(a)),h*(.5+q*Math.sin(a))]}),
+  seta:(w,h)=>{const b=Math.min(w*.4,h*.5);return[[0,0],[w-b,0],[w,h/2],[w-b,h],[0,h]]}
+};
+// contorno por dentro da moldura vazada; ab: abas que crescem para dentro [lado, de, até, altura], em frações
+function dentroDaJanela(w,h,o){
+  const g=Math.min(o.g||5,w*.45,h*.45),pt=[],lado=(cima)=>{const y0=cima?g:h-g,l=(o.ab||[]).filter(a=>a[0]===(cima?'t':'b')).sort((a,b)=>a[1]-b[1]),q=[];let ini=[g,y0],fim=[w-g,y0];
+    l.forEach(([,a,z,k])=>{const x0=a*w,x1=z*w,y=cima?y0+k*h:y0-k*h;if(x0<=g+1){ini=[g,y];q.push([x1,y],[x1,y0])}else if(x1>=w-g-1){q.push([x0,y0],[x0,y]);fim=[w-g,y]}else q.push([x0,y0],[x0,y],[x1,y],[x1,y0])});return[ini,...q,fim]};
+  pt.push(...lado(true),...lado(false).reverse());return pt;
+}
+const ARREDONDA=new Set(['caixa','arco','janela',...Object.keys(PONTAS)]); // as que têm cantos para arredondar
+function caminhoForma(k,w,h,r=0,o={}){
+  if(PONTAS[k])return arredondar(new Path2D(),PONTAS[k](w,h,o),r);
   const p=new Path2D(),X=v=>v*w,Y=v=>v*h,polar=(n,raio)=>{for(let i=0;i<=n;i++){const a=i/n*Math.PI*2-Math.PI/2,q=raio(a);p[i?'lineTo':'moveTo'](X(.5+q*Math.cos(a)),Y(.5+q*Math.sin(a)))}p.closePath()};
   if(k==='circulo')p.ellipse(w/2,h/2,w/2,h/2,0,0,7);
   else if(k==='pilula')p.roundRect(0,0,w,h,Math.min(w,h)/2);
   else if(k==='arco')p.roundRect(0,0,w,h,[Math.min(w/2,h),Math.min(w/2,h),r,r]);
   else if(k==='flor')polar(180,a=>.42+.08*Math.cos(6*a+Math.PI));
   else if(k==='lacre')polar(240,a=>.472+.028*Math.cos(14*a));
-  else if(k==='estrela'){const n=9;for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?.25:.5;p[i?'lineTo':'moveTo'](X(.5+q*Math.cos(a)),Y(.5+q*Math.sin(a)))}p.closePath()}
+  else if(k==='bolha')polar(140,a=>.425+.045*Math.cos(2*a+.9)+.03*Math.cos(3*a+.4));
+  else if(k==='coracao'){p.moveTo(X(.5),h);p.bezierCurveTo(X(.2),Y(.76),0,Y(.56),0,Y(.29));p.bezierCurveTo(0,Y(.1),X(.13),0,X(.27),0);p.bezierCurveTo(X(.38),0,X(.46),Y(.07),X(.5),Y(.17));p.bezierCurveTo(X(.54),Y(.07),X(.62),0,X(.73),0);p.bezierCurveTo(X(.87),0,w,Y(.1),w,Y(.29));p.bezierCurveTo(w,Y(.56),X(.8),Y(.76),X(.5),h);p.closePath()}
+  else if(k==='janela'){const e=Math.min(o.re||0,w/2,h/2);p.roundRect(0,0,w,h,e);arredondar(p,dentroDaJanela(w,h,o),r)}
   else if(k==='petala'){for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a),t=(x,y)=>[X(.5+(x*c-y*s)*.5),Y(.5+(x*s+y*c)*.5)];p.moveTo(...t(.12,0));p.bezierCurveTo(...t(.4,.1),...t(.56,.3),...t(.8,.27));p.bezierCurveTo(...t(1.06,.24),...t(1.06,-.24),...t(.8,-.27));p.bezierCurveTo(...t(.56,-.3),...t(.4,-.1),...t(.12,0));p.closePath()}}
   else if(k==='aspas'){for(const d of[0,.545]){p.moveTo(X(d),Y(.55));p.bezierCurveTo(X(d),Y(.2),X(d+.17),Y(.02),X(d+.42),0);p.lineTo(X(d+.455),Y(.17));p.bezierCurveTo(X(d+.33),Y(.23),X(d+.27),Y(.33),X(d+.265),Y(.46));p.lineTo(X(d+.455),Y(.46));p.lineTo(X(d+.455),h);p.lineTo(X(d),h);p.closePath()}}
-  else if(k==='seta'){const b=Math.min(w*.4,h*.5);p.moveTo(0,0);p.lineTo(w-b,0);p.lineTo(w,h/2);p.lineTo(w-b,h);p.lineTo(0,h);p.closePath()}
   else if(k==='selo'){ // borda ondulada, como selo de carta
     const u=Math.min(w,h)/11,a=u*.36,lado=L=>{const n=Math.max(3,Math.round((L-2*a)/u));return n%2?n:n+1},nx=lado(w),ny=lado(h),sx=(w-2*a)/nx,sy=(h-2*a)/ny;p.moveTo(a,a);
     for(let i=0;i<nx;i++)p.quadraticCurveTo(a+sx*(i+.5),a+(i%2?2:-2)*a,a+sx*(i+1),a);for(let i=0;i<ny;i++)p.quadraticCurveTo(w-a+(i%2?-2:2)*a,a+sy*(i+.5),w-a,a+sy*(i+1));
@@ -87,13 +120,13 @@ function desenharFoto(c,e,f,j,b,pj,amb){
   if(e.per)return emPerspectiva(c,e,f,im,r,b,U);
   if(corte){
     const cartao=!!e.forma,y0=cartao?b.h*SAI:0,p=cartao&&new Path2D();
-    if(cartao){p.addPath(caminhoForma(e.forma,b.w,b.h-y0,e.r||0),new DOMMatrix([1,0,0,1,0,y0]));c.save();if(ef.sombra)sombra();c.fillStyle=e.cf||'#ff5a24';if(f.recM||f.rec)c.fill(p);else{c.clip(p);imagem(c,im,{x:Math.max(0,r.x),y:r.y+r.h*SAI,w:Math.min(1,r.w),h:r.h*(1-SAI)},0,y0,b.w,b.h-y0)}c.restore()}
+    if(cartao){p.addPath(caminhoForma(e.forma,b.w,b.h-y0,e.r||0,e),new DOMMatrix([1,0,0,1,0,y0]));c.save();if(ef.sombra)sombra();c.fillStyle=e.cf||'#ff5a24';if(f.recM||f.rec)c.fill(p);else{c.clip(p);imagem(c,im,{x:Math.max(0,r.x),y:r.y+r.h*SAI,w:Math.min(1,r.w),h:r.h*(1-SAI)},0,y0,b.w,b.h-y0)}c.restore()}
     if(!f.recM){if(!cartao)imagem(c,im,r,0,0,b.w,b.h);else if(f.rec){c.save();c.clip(p);imagem(c,im,{...r,y:r.y+r.h*SAI,h:r.h*(1-SAI)},0,y0,b.w,b.h-y0);c.restore()}return}
     c.save();if(cartao){const q=new Path2D();q.rect(0,-2,b.w,y0+(b.h-y0)*.5+2);q.addPath(p);c.clip(q)}
     if(ef.linha){const s=silhueta(f,ef.linha);for(let i=0;i<24;i++){const a=i*Math.PI/12;imagem(c,s,r,L*Math.cos(a),L*Math.sin(a),b.w,b.h)}}
     c.save();if(ef.sombra&&!cartao&&!ef.linha)sombra();mistura();imagem(c,im,r,0,0,b.w,b.h);c.restore();c.restore();return;
   }
-  const p=e.m?new Path2D():caminhoForma(e.forma||'caixa',b.w,b.h,e.r||0);if(e.m)p.rect(j.x,j.y,j.w,j.h);
+  const p=e.m?new Path2D():caminhoForma(e.forma||'caixa',b.w,b.h,e.r||0,e);if(e.m)p.rect(j.x,j.y,j.w,j.h);
   if(!e.m&&(ef.sombra||ef.linha)){c.save();if(ef.sombra&&!ef.mescla)sombra();if(ef.linha){c.strokeStyle=c.fillStyle=ef.linha;c.lineWidth=L*2;c.lineJoin=e.r||e.forma?'round':'miter';c.stroke(p)}else c.fillStyle='#8a9088';if(!ef.mescla)c.fill(p);c.restore()}
   c.save();c.clip(p);c.save();mistura();imagem(c,im,r,j.x,j.y,j.w,j.h);c.restore();if(e.veu)veu(c,e,f,j);c.restore();
 }
@@ -111,10 +144,41 @@ const LETRA=(fundo)=>contraste(lumi('#1a211b'),lumi(fundo))>=contraste(1,lumi(fu
 function destacar(c,e,k,lh,U){
   const d=e.d,s=k.s,H=Math.max(lh,s*1.2),pd=s*(d.k==='pilula'?.52:.26);
   if(d.k==='sombra'){c.shadowColor='rgba(8,12,10,.6)';c.shadowBlur=s*.16*U;c.shadowOffsetY=s*.05*U;return}
-  if(d.k==='contorno'){c.save();c.strokeStyle=d.c;c.lineJoin='round';k.l.forEach((t,i)=>linhaTexto(c,e,s,t,0,lh*i+lh/2+s*.33,24));c.restore();return}
-  k.l.forEach((t,i)=>{if(!t.trim())return;const w=largura(e,t)*s,y=lh*i+lh/2-H/2;c.fillStyle=d.c2&&i%2?d.c2:d.c;c.save();c.translate(-pd,y-(d.k==='tarja'&&i?.1:0));c.fill(d.k==='seta'?caminhoForma('seta',w+pd*2+H*.45,H):caminhoForma('caixa',w+pd*2,H+.1,d.k==='pilula'?H/2:s*.03));c.restore()});c.fillStyle=e.c;
+  if(d.k==='contorno'){c.save();c.strokeStyle=d.c;c.lineJoin='round';k.l.forEach((t,i)=>linhaTexto(c,e,s,t,recuo(e,largura(e,t)*s),lh*i+lh/2+s*.33,24));c.restore();return}
+  k.l.forEach((t,i)=>{if(!t.trim())return;const w=largura(e,t)*s,y=lh*i+lh/2-H/2;c.fillStyle=d.c2&&i%2?d.c2:d.c;c.save();c.translate(recuo(e,w)-pd,y-(d.k==='tarja'&&i?.1:0));c.fill(d.k==='seta'?caminhoForma('seta',w+pd*2+H*.45,H):caminhoForma('caixa',w+pd*2,H+.1,d.k==='pilula'?H/2:s*.03));c.restore()});c.fillStyle=e.c;
 }
 function molduraTexto(c,e,b){
+  if(e.k==='circulo')return rodaTexto(c,e,b);
   const s=e.s,T=s*1.75,txt=(e.txt.trim()||'até o próximo encontro').toUpperCase(),tw=Math.max(.1,largura(e,txt)*s);c.fillStyle=e.c;const p=new Path2D();p.rect(0,0,b.w,b.h);p.rect(T,T,b.w-2*T,b.h-2*T);c.fill(p,'evenodd');c.fillStyle=e.ct||LETRA(e.c);c.textBaseline='alphabetic';
   [[0,0,0,b.w],[b.w,0,1,b.h],[0,b.h-T,0,b.w],[0,b.h,3,b.h]].forEach(([x,y,g,Lt])=>{const L=Lt-T*2,n=Math.max(1,Math.floor(L/(tw+s*1.1))),q=L/n;c.save();c.translate(x,y);c.rotate(g*Math.PI/2);c.beginPath();c.rect(T*.5,0,Lt-T,T);c.clip();for(let i=0;i<n;i++)linhaTexto(c,e,s,txt,T+q*(i+.5)-tw/2,T/2+s*.35);c.restore()});
 }
+// o mesmo texto dando a volta num anel
+function rodaTexto(c,e,b){
+  const s=e.s,T=s*1.9,R=Math.min(b.w,b.h)/2,txt=(e.txt.trim()||'até o próximo encontro').toUpperCase()+'  ',C=2*Math.PI*(R-T/2),tw=Math.max(.1,largura(e,txt)*s),n=Math.max(1,Math.floor(C/tw)),k=C/(n*tw);
+  c.translate(b.w/2,b.h/2);c.fillStyle=e.c;const p=new Path2D();p.arc(0,0,R,0,7);p.moveTo(R-T,0);p.arc(0,0,Math.max(.1,R-T),0,7,true);c.fill(p,'evenodd');c.fillStyle=e.ct||LETRA(e.c);c.textBaseline='alphabetic';
+  let a=-Math.PI/2;for(let v=0;v<n;v++)for(const l of txt){const w=largura(e,l)*s*k;c.save();c.rotate(a+w/2/(R-T/2)+Math.PI/2);linhaTexto(c,e,s,l,-w/2+(w-w/k)/2,-(R-T/2)+s*.35);c.restore();a+=w/(R-T/2)}
+}
+
+// ---------- fita dobrada, com o texto repetido ----------
+// g: pontos do caminho em frações da caixa. Em cada curva a fita dobra e mostra o verso, um pouco mais escuro.
+const pontosFita=(e,b)=>e.g.map(([x,y])=>[x*b.w,y*b.h]);
+function desenharFita(c,e,b,U){
+  const H=e.s*2,P=pontosFita(e,b),D=[],cor=e.ct||LETRA(e.c),txt=(e.txt.trim()||'até o próximo encontro').toLocaleUpperCase('pt-BR'),v=e.s*1.1,tw=largura(e,txt)*e.s+v;c.textBaseline='alphabetic';
+  for(let i=0;i<P.length-1;i++){const x=P[i+1][0]-P[i][0],y=P[i+1][1]-P[i][1],L=Math.hypot(x,y)||1;D.push([x/L,y/L,L])}
+  const corte=(d,f,s)=>{const k=d[0]*f[1]-d[1]*f[0];return Math.abs(k)<.08?0:-s*(-d[1]*f[1]-d[0]*f[0])/k}; // onde a borda encontra a dobra
+  D.forEach((d,i)=>{const a=D[i-1],z=D[i+1],fa=a&&[a[0]+d[0],a[1]+d[1]],fz=z&&[z[0]+d[0],z[1]+d[1]],h=H/2,q=s=>fa?corte(d,fa,s):0,u=s=>d[2]+(fz?corte(d,fz,s):0),p=new Path2D();
+    c.save();c.translate(P[i][0],P[i][1]);c.rotate(Math.atan2(d[1],d[0]));p.moveTo(q(-h),-h);p.lineTo(u(-h),-h);p.lineTo(u(h),h);p.lineTo(q(h),h);p.closePath();
+    c.save();if(i){c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=2.2*U}c.fillStyle=e.c;c.fill(p);c.restore();c.clip(p);
+    if(i%2){c.fillStyle='rgba(0,0,0,.13)';c.fill(p)}c.fillStyle=cor;const x0=Math.min(q(-h),q(h)),x1=Math.max(u(-h),u(h)),vira=d[0]<-.05;if(vira)c.rotate(Math.PI);
+    const A=vira?-x1:x0,B=vira?-x0:x1;for(let x=A+(fa&&!vira?0:v/2);x<B;x+=tw)linhaTexto(c,e,e.s,txt,x,e.s*.35);c.restore()});
+}
+
+// ---------- desenho à mão ----------
+// g: riscos em décimos de milésimo da caixa, x e y alternados
+function linhaRisco(g,w,h){const p=new Path2D(),X=(l,i)=>l[i]/1e4*w,Y=(l,i)=>l[i+1]/1e4*h;
+  for(const l of g){const n=l.length;p.moveTo(X(l,0),Y(l,0));if(n<5){p.lineTo(X(l,n-2)+.01,Y(l,n-2));continue}for(let i=2;i<n-2;i+=2)p.quadraticCurveTo(X(l,i),Y(l,i),(X(l,i)+X(l,i+2))/2,(Y(l,i)+Y(l,i+2))/2);p.lineTo(X(l,n-2),Y(l,n-2))}return p}
+function pontaRisco(p,l,w,h,t){ // ponta da seta no fim do risco
+  const n=l.length,x=l[n-2]/1e4*w,y=l[n-1]/1e4*h,R=Math.max(3.4,t*3.4);let i=n-4;while(i>0&&Math.hypot(l[i]/1e4*w-x,l[i+1]/1e4*h-y)<R)i-=2;i=Math.max(0,i);const a=Math.atan2(y-l[i+1]/1e4*h,x-l[i]/1e4*w);
+  p.moveTo(x+R*Math.cos(a+2.5),y+R*Math.sin(a+2.5));p.lineTo(x,y);p.lineTo(x+R*Math.cos(a-2.5),y+R*Math.sin(a-2.5));
+}
+function desenharRisco(c,e,b){const p=linhaRisco(e.g,b.w,b.h);if(e.k==='seta')e.g.forEach(l=>l.length>3&&pontaRisco(p,l,b.w,b.h,e.l));if(e.k==='marca')c.globalAlpha*=.5;c.strokeStyle=e.c;c.lineWidth=e.l;c.lineCap=c.lineJoin='round';c.stroke(p)}

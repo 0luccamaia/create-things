@@ -85,18 +85,19 @@ function porFicha(pj){
   const txt=pj.naCapa===false?'':fichaTxt(pj),i=pj.els.findIndex(e=>e.chave==='ficha');if(!txt){if(i>=0)pj.els.splice(i,1);return}
   if(i>=0){pj.els[i].txt=txt;return}
   const t=pj.els.find(e=>e.chave==='titulo'),e={id:uid(),t:'txt',chave:'ficha',txt:(pj.textos&&pj.textos.ficha)||txt,x:8.5,y:9,w:raiz(pj)==='post'?47:82,s:4.8,f:'Switzer',p:500,c:t?t.c:'#ffffff',ls:-.01,lh:1.25,auto:{linhas:raiz(pj)==='post'?3:2}};
-  if(t){const b=caixa(t);e.x=t.x+.5;if(t.repete){e.y=3.2;e.s=4.2}else if(t.anc==='b'){e.y=b.y-2;e.anc='b'}else if(raiz(pj)==='post')e.y=b.y+b.h+2;else{e.y=3.6;e.s=4.1}if(t.d&&noFundo(t.d.k)){e.d={k:'tarja',c:t.d.c2||t.d.c};e.c=LETRA(e.d.c);if(t.anc==='b')e.y-=4;else{e.y=4.6;e.s=3.9}}if(t.d&&t.d.k==='sombra')e.d={...t.d};if(raiz(pj)==='moldura')e.y=b.y-1}
+  if(t){const b=caixa(t);e.x=t.x+.5;if(t.repete){e.y=3.2;e.s=4.2}else if(t.anc==='b'){e.y=b.y-2;e.anc='b'}else if(raiz(pj)==='post')e.y=b.y+b.h+2;else{e.y=3.6;e.s=4.1}if(t.d&&noFundo(t.d.k)){e.d={k:'tarja',c:t.d.c2||t.d.c};e.c=LETRA(e.d.c);if(t.anc==='b')e.y-=4;else{e.y=4.6;e.s=3.9}}if(t.d&&t.d.k==='sombra')e.d={...t.d};if(raiz(pj)==='moldura')e.y=b.y-1;if(t.fi)Object.assign(e,{anc:undefined,d:undefined},t.fi)}
   pj.els.push(e);
 }
 const raiz=pj=>(ESTILOS[pj.estilo]||{}).raiz||pj.estilo; // estilo próprio herda o jeito do estilo de onde saiu
 const ORDEM_ESTILOS=['tarja','recorte','moldura','colagem','selo','pilha','serra','post','cartaz','fogueira','polaroid'];
 
 function montar(base,estilo,semente,sel){
+  if(estilo==='mistura'&&base.mistura)return montarMistura(base,semente,sel);
   if(!ESTILOS[estilo])estilo='serra';const E=ESTILOS[estilo];if(E.meu&&base.estilo!==estilo)semente=0;const mesma=base.estilo===estilo&&base.fundoMeu,r=sorteio(semente*7919+estilo.length*31+3);r();
   const pj={nome:'',perfil:'',textos:{},legendas:{},...base,estilo,semente,fundo:E.cores[semente%E.cores.length],capa:sel[0]&&sel[0].id},pal=pj.paleta;delete pj.paleta;delete pj.cor0;
   const tons=E.tons?E.tons[semente%E.cores.length]:null;if(tons)pj.tons=tons;else delete pj.tons;if(E.papel)pj.textura='papel';else delete pj.textura;if(mesma){pj.fundo=mesma;if(base.textura)pj.textura=base.textura;else delete pj.textura}else delete pj.fundoMeu;
   const o=oficina(pj);pj.n=Math.max(1,Math.ceil(E.montar(sel,pj,o,r,tons)));
   o.els.forEach(e=>{const f=e.ef&&e.ef.fundo&&S.fotos.get(e.foto);if(f&&f.rec&&f.rec.cob<.025){e.ef={...e.ef};delete e.ef.fundo;focar(e,f)}}); // pessoa longe demais: a foto entra inteira na forma
   const meus=(base.els||[]).filter(e=>e.meu&&!(E.meu&&E.ids.has(e.o||e.id))).map(e=>({...e,x:Math.min(e.x,pj.n*100-Math.min(e.w,60))}));
-  pj.els=[...o.els,...meus];if(base.estilo===estilo&&pj.fontes)pj.els.forEach(e=>{if(e.chave&&pj.fontes[e.chave])Object.assign(e,pj.fontes[e.chave])});porFicha(pj);if(mesma)acertarLetras(pj);if(pal){pj.cor0={fundo:E.cores[semente%E.cores.length],tons:tons||null};pintarPaleta(pj,pal);if(mesma){pj.fundo=pj.fundoMeu=mesma;acertarLetras(pj)}}if(E.meu)pj.visto=assinatura(pj);return pj;
+  pj.els=[...o.els,...meus];if(base.estilo===estilo&&pj.fontes)pj.els.forEach(e=>{if(e.chave&&pj.fontes[e.chave])Object.assign(e,pj.fontes[e.chave])});porFicha(pj);if(!E.meu)lerBem(pj);if(mesma)acertarLetras(pj);if(pal){pj.cor0={fundo:E.cores[semente%E.cores.length],tons:tons||null};pintarPaleta(pj,pal);if(mesma){pj.fundo=pj.fundoMeu=mesma;acertarLetras(pj)}}if(E.meu)pj.visto=assinatura(pj);return pj;
 }

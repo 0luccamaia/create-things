@@ -1,10 +1,11 @@
 // Álbum ao vivo: fala com o Supabase. Sem configuração, vira uma demonstração que só existe neste navegador.
 'use strict';
 const nuvem=(()=>{
-  const C=window.CONFIG||{},demo=!(C.url&&C.chave),erro=e=>{if(e)throw e instanceof Error?e:new Error(e.message||String(e))};
+  const C=window.CONFIG||{},demo=!(C.url&&C.chave),SITE=demo?'':C.site, // na demonstração, o convite abre neste mesmo navegador
+    erro=e=>{if(e)throw e instanceof Error?e:new Error(e.message||String(e))};
   const LADO_A=2000,MINI_A=720;
-  const link=c=>new URL('enviar.html#'+c,C.site||location.href.split('#')[0]).href;
-  const soAqui=()=>!C.site&&(/^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:');
+  const link=c=>new URL('enviar.html#'+c,SITE||location.href.split('#')[0]).href;
+  const soAqui=()=>!SITE&&(/^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:');
   // reduz a foto no próprio celular; de quebra, a localização gravada nela não vai junto
   async function reduzir(file){
     const b=await createImageBitmap(file),faz=async(l,q)=>{const e=Math.min(1,l/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*e));c.height=Math.max(1,Math.round(b.height*e));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);const r={w:c.width,h:c.height,blob:await new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(new Error('foto')),'image/jpeg',q))};c.width=1;return r};

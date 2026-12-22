@@ -1,6 +1,6 @@
 # Ligar o álbum ao vivo no Supabase
 
-Leva uns dez minutos e só precisa ser feito uma vez. Até lá, o álbum funciona como demonstração, dentro do seu navegador.
+O projeto `create-things` já existe no Supabase, em São Paulo, com as tabelas e as regras instaladas, e o `config.js` já aponta para ele. Falta só a parte 3, a sua conta de organizador. As partes 1, 2 e 4 ficam aqui para o caso de refazer do zero em outro projeto.
 
 ## 1. Criar o projeto
 1. Entre em https://supabase.com com a sua conta e crie um projeto. Em região, escolha São Paulo.

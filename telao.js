@@ -3,7 +3,8 @@
 const $=s=>document.querySelector(s),id=location.hash.slice(1),nos=new Map();let al=null,primeira=true;
 const recado=(a,b)=>{$('h1').textContent=a;$('#t-sub').textContent=b;$('#t-qr').hidden=true};
 async function atualizar(){
-  try{al=await nuvem.porId(id)||null;if(!al)return recado('Este álbum não abriu','Entre na sua conta e abra o telão de novo pelo álbum.');
+  try{if(primeira&&!await nuvem.usuario())return recado('Entre para abrir o telão','Neste navegador, abra o álbum no Create Things, entre com a sua conta e toque em Abrir no telão.');
+    al=await nuvem.porId(id)||null;if(!al)return recado('Este álbum não abriu','Entre na sua conta e abra o telão de novo pelo álbum.');
     if(!al.aberto)recado('Obrigado pelas fotos','O álbum deste encontro já fechou.');else{$('h1').innerHTML='Mande sua<br>foto daqui';$('#t-sub').innerHTML='Aponte a câmera do celular.<br>Não precisa baixar nada.';const q=$('#t-qr');if(!q.firstChild)q.innerHTML=qrSvg(nuvem.link(al.codigo));q.hidden=false}
     const fs=(await nuvem.fotos(id)).filter(f=>f.estado==='aprovada'),us=await nuvem.links(fs),vale=new Set(fs.map(f=>f.id)),c=$('#t-fotos');
     nos.forEach((n,k)=>{if(!vale.has(k)){n.remove();nos.delete(k)}});
